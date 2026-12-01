@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Εντοπισμός αποστολής (πρόχειρο) – CPS Courier</title>
+  <meta name="description" content="Πρόχειρο της ενότητας εντοπισμού αποστολής, εκτός σελίδας μέχρι να υπάρξει πραγματικό σύστημα tracking.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- ΠΡΟΧΕΙΡΟ: η ενότητα «Εντοπισμός αποστολής» αφαιρέθηκε από το cps.html μέχρι να υπάρξει
+       πραγματικό tracking. Για να επιστρέψει: αντιγράψτε το <section> και το <script> στη σελίδα
+       και συνδέστε το submit με το API του tracking αντί για το demo animation. -->
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="../design-system/cps-ds.css">
+  <script src="../design-system/cps-ds.js" defer></script>
+  <style>
+    .track__grid{ display:grid; gap:2rem; align-items:center; }
+    .track__copy{ display:grid; gap:1rem; justify-items:start; }
+    .track__copy .ds-capsule{ width:100%; max-width:34rem; }
+    .track__card{ padding:1.5rem; border-radius:var(--ds-r-xl); }
+    .track__route{ width:100%; height:auto; overflow:visible; }
+    .track__base{ fill:none; stroke:var(--ds-border-2); stroke-width:2; stroke-dasharray:2 6; }
+    .track__draw{ fill:none; stroke:var(--ds-accent); stroke-width:3; stroke-linecap:round; }
+    #trackStops circle{ fill:var(--ds-bg-2); stroke:var(--ds-border-2); stroke-width:2; }
+    #trackStops circle.is-on{ fill:var(--ds-accent); stroke:var(--ds-accent-2); }
+    .track__van circle{ fill:var(--ds-accent); }
+    .track__head{ display:flex; justify-content:space-between; gap:.5rem; margin:1rem 0; }
+    @media (min-width:75rem){ .track__grid{ grid-template-columns:1fr 1fr; gap:4rem; } }
+  </style>
+</head>
+<body>
+  <section class="ds-section" id="track" data-ds-reveal>
+    <div class="ds-container track__grid">
+      <div class="track__copy">
+        <p class="ds-kicker ds-reveal">Εντοπισμός αποστολής</p>
+        <h2 class="ds-reveal">Πού βρίσκεται η αποστολή μου;</h2>
+        <p class="ds-muted ds-reveal">Γράψτε τον αριθμό voucher και δείτε τη διαδρομή του δέματος βήμα προς βήμα.</p>
+        <form class="ds-capsule ds-reveal" id="trackForm" autocomplete="off">
+          <label for="trackNo" class="ds-sr">Αριθμός voucher</label>
+          <input id="trackNo" inputmode="numeric" placeholder="Αριθμός voucher">
+          <button class="ds-btn ds-btn--primary" type="submit">Εντοπισμός</button>
+        </form>
+        <p class="ds-reveal"><span class="ds-badge ds-badge--accent ds-badge--dot">Demo: δεν συνδέεται με πραγματικές αποστολές</span></p>
+      </div>
+      <div class="track__card ds-glass ds-glass--stroke ds-reveal">
+        <svg class="track__route" viewBox="0 0 400 90" aria-hidden="true">
+          <path id="trackPath" class="track__base" d="M14 60 C 80 10, 130 85, 200 45 S 320 20, 386 40"/>
+          <path id="trackDraw" class="track__draw" d="M14 60 C 80 10, 130 85, 200 45 S 320 20, 386 40"/>
+          <g id="trackStops"></g>
+          <g id="trackVan" class="track__van"><circle r="11"/></g>
+        </svg>
+        <div class="track__head"><b id="trackTitle">Η διαδρομή θα εμφανιστεί εδώ</b><span class="ds-badge" id="trackBadge">Σε αναμονή</span></div>
+        <ol class="ds-timeline" id="trackSteps">
+          <li><b>Παραλαβή</b><small>Από τον αποστολέα</small></li>
+          <li><b>Κέντρο διαλογής</b><small>Αχαρναί</small></li>
+          <li><b>Σε διανομή</b><small>Με διανομέα CPS</small></li>
+          <li><b>Παραδόθηκε</b><small>Στον παραλήπτη</small></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const path = $('#trackPath'), draw = $('#trackDraw'), van = $('#trackVan'), steps = $$('#trackSteps li');
+  const L = path.getTotalLength(), at = [0, .36, .7, 1], where = ['Από τον αποστολέα','Αχαρναί','Με διανομέα CPS','Στον παραλήπτη'];
+  draw.style.strokeDasharray = L;
+  $('#trackStops').innerHTML = at.map(p => { const q = path.getPointAtLength(p*L); return `<circle cx="${q.x}" cy="${q.y}" r="6"/>`; }).join('');
+  const stops = $$('#trackStops circle');
+  const place = p => { const q = path.getPointAtLength(p*L); van.setAttribute('transform', `translate(${q.x} ${q.y})`); draw.style.strokeDashoffset = L*(1-p); };
+  place(0);
+  const move = (a, b, ms) => new Promise(r => { const t0 = performance.now(); (function s(t){ const k = Math.min(1,(t-t0)/ms); place(a+(b-a)*k); k<1 ? requestAnimationFrame(s) : r(); })(t0); });
+  $('#trackForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const no = $('#trackNo').value.trim(); if(!no){ DS.toast('Γράψτε πρώτα τον αριθμό voucher'); return; }
+    $('#trackTitle').textContent = 'Αποστολή ' + no;
+    // TODO: εδώ μπαίνει η κλήση στο πραγματικό API tracking
+    for(let i = 0; i < 4; i++){
+      if(i) await move(at[i-1], at[i], 800);
+      steps.forEach((li, j) => { li.classList.toggle('is-done', j < i); li.classList.toggle('is-current', j === i); });
+      steps[i].querySelector('small').textContent = where[i]; stops[i].classList.add('is-on');
+    }
+    $('#trackBadge').className = 'ds-badge ds-badge--ok ds-badge--dot'; $('#trackBadge').textContent = 'Παραδόθηκε';
+  });
+});
+</script>
+</body>
+</html>

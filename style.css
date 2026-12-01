@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Mobile-first: τα βασικά styles είναι για κινητό (375px).
+   Μεγαλύτερες οθόνες μόνο με min-width: 48rem (768px), 75rem (1200px).
+   ========================================================================== */
+
+:root {
+  --c-ink: #14213d;
+  --c-text: #2b3245;
+  --c-muted: #5d6478;
+  --c-bg: #ffffff;
+  --c-bg-alt: #f4f1ea;
+  --c-line: #e2ddd2;
+  --c-accent: #e4572e;
+  --c-accent-ink: #ffffff;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+
+  --radius: 12px;
+  --container: 72rem;
+  --gutter: 1rem;
+  --header-h: 4rem;
+}
+
+/* Reset ------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c-text);
+  background: var(--c-bg);
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+ul { padding: 0; list-style: none; }
+input, textarea, button { font: inherit; }
+h1, h2, h3 { color: var(--c-ink); line-height: 1.15; text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* Βοηθητικά --------------------------------------------------------------- */
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: var(--space-2); top: -3rem; padding: var(--space-1) var(--space-2); background: var(--c-ink); color: #fff; z-index: 100; border-radius: 6px; }
+.skip-link:focus { top: var(--space-1); }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  margin-bottom: var(--space-1);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--c-accent);
+  border-radius: 999px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-ghost { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
+.btn-small { min-height: 2.5rem; padding: 0.5rem 1.1rem; }
+
+/* Header ------------------------------------------------------------------ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--c-line);
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
+.logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; color: var(--c-ink); text-decoration: none; }
+
+.nav-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-toggle-bar,
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  display: block;
+  width: 1.5rem;
+  height: 2px;
+  background: var(--c-ink);
+  transition: transform 0.2s ease;
+}
+.nav-toggle-bar { position: relative; }
+.nav-toggle-bar::before, .nav-toggle-bar::after { content: ""; position: absolute; left: 0; }
+.nav-toggle-bar::before { top: -7px; }
+.nav-toggle-bar::after { top: 7px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::before { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::after { transform: translateY(-7px) rotate(-45deg); }
+
+/* Κινητό: το μενού ανοίγει κάτω από το header (μόνο όταν υπάρχει JS) */
+.js .site-nav {
+  position: absolute;
+  inset: var(--header-h) 0 auto 0;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
+  display: none;
+}
+.js .site-nav.is-open { display: block; }
+.site-nav ul { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--gutter) var(--space-3); }
+.site-nav a:not(.btn) { display: block; padding: 0.6rem 0; font-weight: 600; text-decoration: none; color: var(--c-ink); }
+.site-nav .btn { align-self: flex-start; }
+
+/* Χωρίς JS: το μενού φαίνεται πάντα, ο διακόπτης κρύβεται */
+html:not(.js) .nav-toggle { display: none; }
+html:not(.js) .header-inner { flex-wrap: wrap; }
+html:not(.js) .site-nav ul { flex-direction: row; padding: 0 0 var(--space-1); gap: var(--space-2); align-items: center; }
+
+/* Hero -------------------------------------------------------------------- */
+.hero {
+  padding-block: var(--space-5) var(--space-5);
+  background:
+    radial-gradient(circle at 85% 10%, rgba(228, 87, 46, 0.14), transparent 45%),
+    var(--c-bg-alt);
+}
+.hero h1 { font-size: clamp(2.1rem, 8vw, 4.25rem); letter-spacing: -0.02em; max-width: 18ch; }
+.lead { margin-top: var(--space-2); font-size: 1.1rem; color: var(--c-muted); max-width: 40rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-3); }
+
+/* Sections ---------------------------------------------------------------- */
+.section { padding-block: var(--space-5); }
+.section-alt { background: var(--c-bg-alt); }
+.section-head { margin-bottom: var(--space-4); max-width: 40rem; }
+.section-head h2 { font-size: clamp(1.75rem, 5vw, 2.75rem); letter-spacing: -0.01em; }
+.section-head p:not(.eyebrow) { margin-top: var(--space-1); color: var(--c-muted); }
+
+/* Έργα -------------------------------------------------------------------- */
+.projects { display: grid; gap: var(--space-3); }
+.project {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--c-bg);
+}
+.project-media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, var(--c-ink), #2c3e66);
+  text-decoration: none;
+  overflow: hidden;
+}
+.project-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+a.project-media:hover img { transform: scale(1.03); }
+.project-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.project-featured .project-media { background: linear-gradient(135deg, var(--c-accent), #b8391a); }
+.project-body { padding: var(--space-3); }
+.project-body h3 { font-size: 1.25rem; }
+.project-body h3 a { text-decoration: none; }
+.project-body h3 a:hover { color: var(--c-accent); }
+.project-body p { margin-top: var(--space-1); color: var(--c-muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: var(--space-2); }
+.tags li { padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--c-bg-alt); font-size: 0.8rem; font-weight: 600; color: var(--c-ink); }
+
+/* Υπηρεσίες --------------------------------------------------------------- */
+.services { display: grid; gap: var(--space-2); }
+.service {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  border-top: 4px solid var(--c-accent);
+}
+.service h3 { font-size: 1.15rem; }
+.service p { margin-top: var(--space-1); color: var(--c-muted); }
+
+/* Επικοινωνία ------------------------------------------------------------- */
+.contact-form { display: grid; gap: var(--space-2); max-width: 44rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label { font-weight: 600; color: var(--c-ink); }
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--c-text);
+  font-size: 1rem; /* αποτρέπει το zoom στο iOS */
+}
+.field input:focus,
+.field textarea:focus { border-color: var(--c-ink); outline: none; box-shadow: 0 0 0 3px rgba(20, 33, 61, 0.15); }
+.field textarea { resize: vertical; }
+.hp { position: absolute; left: -9999px; }
+.form-status { margin-top: var(--space-1); min-height: 1.5em; font-weight: 600; }
+.form-status.is-error { color: #b3261e; }
+.form-status.is-ok { color: #1e7a3c; }
+
+/* Footer ------------------------------------------------------------------ */
+.site-footer { padding-block: var(--space-3); background: var(--c-ink); color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; }
+.footer-inner { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* ==========================================================================
+   Tablet και πάνω: 768px
+   ========================================================================== */
+@media (min-width: 48rem) {
+  :root { --gutter: 2rem; --header-h: 4.5rem; }
+
+  .nav-toggle { display: none; }
+  .js .site-nav,
+  .site-nav { position: static; display: block; background: none; border: 0; }
+  .site-nav ul,
+  html:not(.js) .site-nav ul { flex-direction: row; align-items: center; gap: var(--space-3); padding: 0; }
+  html:not(.js) .header-inner { flex-wrap: nowrap; }
+  .site-nav a:not(.btn) { padding: 0; }
+  .site-nav a:not(.btn):hover { color: var(--c-accent); }
+
+  .hero { padding-block: 6rem; }
+
+  .projects { grid-template-columns: repeat(2, 1fr); }
+  .project-featured { grid-column: 1 / -1; }
+
+  .services { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+
+  .contact-form { grid-template-columns: 1fr 1fr; }
+  .field-full { grid-column: 1 / -1; }
+
+  .footer-inner { flex-direction: row; justify-content: space-between; align-items: center; }
+}
+
+/* ==========================================================================
+   Desktop: 1200px (έλεγχος στα 1440px)
+   ========================================================================== */
+@media (min-width: 75rem) {
+  .hero { padding-block: 8rem; }
+  .section { padding-block: 6rem; }
+
+  /* Το προτεινόμενο έργο οριζόντια: εικόνα αριστερά, κείμενο δεξιά */
+  .project-featured { flex-direction: row; }
+  .project-featured .project-media { flex: 1.4; aspect-ratio: auto; min-height: 22rem; }
+  .project-featured .project-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: var(--space-4); }
+  .project-featured h3 { font-size: 1.75rem; }
+
+  .services { grid-template-columns: repeat(4, 1fr); }
+
+  .contact { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-5); align-items: start; }
+}

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>CPS Design System – χρώματα, γραμματοσειρές και components</title>
+  <meta name="description" content="Το design system της CPS Courier: tokens, liquid glass υλικό και έτοιμα components σε καθαρό HTML/CSS για επαναχρησιμοποίηση σε κάθε project.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#070707">
+  <link rel="canonical" href="https://www.example.gr/design-system/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="el_GR">
+  <meta property="og:site_name" content="CPS Courier">
+  <meta property="og:title" content="CPS Design System">
+  <meta property="og:description" content="Tokens, liquid glass και έτοιμα components σε καθαρό HTML/CSS.">
+  <meta property="og:url" content="https://www.example.gr/design-system/">
+  <meta property="og:image" content="https://www.example.gr/images/cps/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CPS Design System">
+  <meta name="twitter:description" content="Tokens, liquid glass και έτοιμα components σε καθαρό HTML/CSS.">
+  <meta name="twitter:image" content="https://www.example.gr/images/cps/og-image.png">
+  <link rel="icon" href="../images/cps/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../images/cps/favicon.png">
+
+  <script>
+    document.documentElement.classList.add("js");
+    try{ var t = localStorage.getItem("ds-theme"); if(t) document.documentElement.dataset.theme = t; }catch(e){}
+  </script>
+  <link rel="stylesheet" href="cps-ds.css">
+  <script src="cps-ds.js" defer></script>
+  <style>
+    /* Guide page layout (not part of the system) */
+    .g-top{ position:sticky; top:0; z-index:100; border-bottom:1px solid var(--ds-border); background:color-mix(in srgb, var(--ds-bg) 80%, transparent); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+    .g-top__in{ display:flex; align-items:center; gap:.75rem; height:64px; }
+    .g-brand{ display:flex; align-items:center; gap:.7rem; text-decoration:none; font-weight:700; }
+    .g-brand img{ height:22px; width:auto; padding:6px 10px; background:#fff; border-radius:999px; box-sizing:content-box; }
+    .g-brand span{ color:var(--ds-text-2); font-weight:600; font-size:var(--ds-fs-sm); }
+    .g-top__tools{ margin-left:auto; display:flex; gap:6px; }
+    .g-wrap{ display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; padding-block:2rem 6rem; }
+    .g-brand{ white-space:nowrap; }
+    #openPal .g-lbl,.g-brand span{ display:none; }
+    @media (min-width:48rem){ #openPal .g-lbl{ display:inline; } .g-brand span{ display:inline; } }
+    .g-side{ display:none; }
+    @media (min-width:75rem){
+      .g-wrap{ grid-template-columns:15rem minmax(0,1fr); gap:3rem; }
+      .g-side{ display:block; position:sticky; top:88px; align-self:start; padding:.75rem; border-radius:var(--ds-r-xl); max-height:calc(100vh - 110px); overflow:auto; }
+    }
+    .g-side ul{ list-style:none; margin:0; padding:0; }
+    .g-side li + li.g-sep{ margin-top:.5rem; padding-top:.5rem; border-top:1px solid var(--ds-border); }
+    .g-side a{ position:relative; display:block; padding:.5rem .8rem; border-radius:var(--ds-r-pill); color:var(--ds-text-2); text-decoration:none; font-size:var(--ds-fs-sm); font-weight:600; transition:color var(--ds-dur), background var(--ds-dur); }
+    .g-side a:hover{ color:var(--ds-text); }
+    .g-side a.is-active{ color:var(--ds-text); background:radial-gradient(80% 140% at 0% 50%, rgba(var(--ds-accent-rgb),.35), transparent 70%), var(--ds-glass-2); box-shadow:inset 0 0 0 1px var(--ds-border-2); }
+    .g-side a.is-active::before{ content:""; position:absolute; left:-.75rem; top:25%; bottom:25%; width:3px; border-radius:3px; background:var(--ds-accent); box-shadow:0 0 10px rgba(var(--ds-accent-rgb),.9); }
+    .g-main{ min-width:0; }
+    .g-hero{ position:relative; padding:3rem 0 2rem; overflow-x:clip; }
+    .g-hero .ds-glow{ --size:26rem; --o:.4; right:-6rem; top:-6rem; }
+    .g-hero h1{ position:relative; font-size:var(--ds-fs-display); line-height:1; letter-spacing:-.04em; margin:1rem 0; }
+    .g-hero p{ position:relative; }
+    .g-sec{ padding-top:3.5rem; scroll-margin-top:80px; }
+    .g-sec > h2{ font-size:var(--ds-fs-h2); margin-bottom:.5rem; }
+    .g-sec > p{ color:var(--ds-text-2); max-width:62ch; margin-bottom:1.5rem; }
+    .g-sec h3{ font-size:var(--ds-fs-h4); margin:2rem 0 .8rem; }
+    code,pre{ font-family:var(--ds-font-mono); font-size:.82rem; }
+    :not(pre) > code{ padding:.1em .4em; border-radius:6px; background:var(--ds-glass-2); border:1px solid var(--ds-border); }
+
+    .demo{ margin:0 0 1.25rem; border-radius:var(--ds-r-lg); border:1px solid var(--ds-border); overflow:hidden; background:var(--ds-bg-1); }
+    .demo__stage{ position:relative; padding:2rem 1.5rem; display:flex; flex-wrap:wrap; align-items:center; gap:1rem; overflow:hidden;
+      background:radial-gradient(60% 120% at 85% 0%, rgba(var(--ds-accent-rgb),.22), transparent 60%), radial-gradient(40% 80% at 10% 100%, rgba(var(--ds-accent-rgb),.12), transparent 70%), var(--ds-bg); }
+    .demo__stage.is-col{ flex-direction:column; align-items:stretch; }
+    .demo__bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; padding:.6rem .8rem; border-top:1px solid var(--ds-border); font-size:var(--ds-fs-xs); color:var(--ds-text-2); }
+    .demo__bar .ds-btn{ margin-left:auto; }
+    .demo pre{ margin:0; padding:1rem 1.2rem; max-height:16rem; overflow:auto; border-top:1px solid var(--ds-border); color:var(--ds-text-2); white-space:pre; tab-size:2; }
+    .demo pre .t{ color:var(--ds-accent-2); }
+    .demo pre .a{ color:var(--ds-text); }
+
+    .swatches{ display:grid; grid-template-columns:repeat(auto-fill, minmax(10.5rem, 1fr)); gap:.75rem; }
+    .sw{ border-radius:var(--ds-r-md); border:1px solid var(--ds-border); overflow:hidden; background:var(--ds-bg-1); font-size:var(--ds-fs-xs); }
+    .sw__chip{ height:4.5rem; display:flex; align-items:flex-end; justify-content:space-between; padding:.5rem .6rem; font-weight:700; font-size:.9rem; }
+    .sw__meta{ padding:.55rem .65rem; display:grid; gap:.15rem; }
+    .sw__meta b{ font-family:var(--ds-font-mono); font-weight:600; color:var(--ds-text); font-size:.74rem; }
+    .sw__meta span{ color:var(--ds-text-3); font-family:var(--ds-font-mono); font-size:.7rem; }
+    .sw .ds-badge{ height:1.35rem; font-size:.66rem; background:rgba(0,0,0,.35); color:#fff; border-color:rgba(255,255,255,.25); }
+    .sw .ds-badge.is-fail{ background:#5a0f0a; }
+
+    .type-row{ display:grid; gap:.25rem; padding:1rem 0; border-bottom:1px solid var(--ds-border); }
+    .type-row small{ font-family:var(--ds-font-mono); color:var(--ds-text-3); font-size:.72rem; }
+    .scale{ display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-end; }
+    .scale div{ display:grid; justify-items:center; gap:.4rem; font-family:var(--ds-font-mono); font-size:.7rem; color:var(--ds-text-3); }
+    .scale i{ display:block; background:var(--ds-accent); border-radius:3px; }
+    .boxes{ display:grid; grid-template-columns:repeat(auto-fill, minmax(8rem, 1fr)); gap:1rem; }
+    .boxes div{ height:6rem; background:var(--ds-bg-2); border:1px solid var(--ds-border-2); display:grid; place-items:center; font-family:var(--ds-font-mono); font-size:.72rem; color:var(--ds-text-2); }
+
+    .editor{ display:grid; gap:1.25rem; padding:1.5rem; border-radius:var(--ds-r-xl); }
+    .editor__grid{ display:grid; gap:1.25rem; }
+    @media (min-width:48rem){ .editor__grid{ grid-template-columns:repeat(4, 1fr); } }
+    .editor label{ display:grid; gap:.5rem; font-size:var(--ds-fs-sm); font-weight:600; color:var(--ds-text-2); }
+    .editor output{ font-family:var(--ds-font-mono); font-size:.75rem; color:var(--ds-text); }
+    .color-pick{ display:flex; align-items:center; gap:.6rem; }
+    .color-pick input[type=color]{ width:48px; height:48px; padding:0; border:1px solid var(--ds-border-2); border-radius:12px; background:none; cursor:pointer; }
+    .color-pick input[type=color]::-webkit-color-swatch-wrapper{ padding:4px; }
+    .color-pick input[type=color]::-webkit-color-swatch{ border:0; border-radius:8px; }
+    .presets{ display:flex; gap:.4rem; flex-wrap:wrap; }
+    .presets button{ width:26px; height:26px; border-radius:50%; border:2px solid var(--ds-border-2); }
+    .editor pre{ margin:0; padding:1rem; border-radius:var(--ds-r-md); background:var(--ds-bg-1); border:1px solid var(--ds-border); max-height:14rem; overflow:auto; color:var(--ds-text-2); }
+    .pg-ctrls{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; }
+    .pg-ctrls select{ height:32px; padding:0 .6rem; border-radius:8px; background:var(--ds-bg-2); border:1px solid var(--ds-border-2); font-size:.78rem; }
+    .g-logo{ height:48px; aspect-ratio:818/260; background:var(--ds-grad); -webkit-mask-image:url(../images/cps/logo.png); mask-image:url(../images/cps/logo.png); }
+    .steps-use{ counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:.8rem; }
+    .steps-use li{ counter-increment:s; display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.8rem; align-items:start; color:var(--ds-text-2); }
+    .steps-use li::before{ content:counter(s); display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--ds-accent); color:var(--ds-on-accent); font-weight:700; font-size:.85rem; }
+    .steps-use pre{ margin:.5rem 0 0; padding:.8rem 1rem; border-radius:var(--ds-r-sm); background:var(--ds-bg-1); border:1px solid var(--ds-border); overflow:auto; }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
+
+<header class="g-top" data-ds-header>
+  <div class="ds-container g-top__in">
+    <a class="g-brand" href="../cps.html"><img src="../images/cps/logo.png" alt="CPS Courier" width="818" height="186"> Design System <span>v1.1</span></a>
+    <div class="g-top__tools">
+      <button type="button" class="ds-btn ds-btn--glass ds-btn--sm" id="openPal"><svg class="ds-i"><use href="#i-search"/></svg><span class="g-lbl"> Αναζήτηση <span class="ds-kbd">Ctrl K</span></span></button>
+      <button type="button" class="ds-btn ds-btn--glass ds-btn--icon ds-btn--sm" data-ds-theme-toggle aria-label="Εναλλαγή θέματος"><svg class="ds-i ds-theme-ico-moon"><use href="#i-moon"/></svg><svg class="ds-i ds-theme-ico-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="ds-container g-wrap">
+  <nav class="g-side ds-glass" aria-label="Ενότητες οδηγού">
+    <ul id="side">
+      <li><a href="#start">Ξεκινώντας</a></li>
+      <li><a href="#editor">Επεξεργαστής θέματος</a></li>
+      <li class="g-sep"><a href="#colors">Χρώματα</a></li>
+      <li><a href="#type">Τυπογραφία</a></li>
+      <li><a href="#space">Αποστάσεις &amp; σχήματα</a></li>
+      <li><a href="#glass">Glass υλικό</a></li>
+      <li><a href="#motion">Κίνηση</a></li>
+      <li class="g-sep"><a href="#buttons">Κουμπιά</a></li>
+      <li><a href="#nav">Πλοήγηση &amp; tabs</a></li>
+      <li><a href="#chips">Chips &amp; badges</a></li>
+      <li><a href="#cards">Κάρτες</a></li>
+      <li><a href="#forms">Φόρμες</a></li>
+      <li><a href="#data">Πίνακες &amp; δεδομένα</a></li>
+      <li><a href="#feedback">Toast &amp; αναζήτηση</a></li>
+      <li class="g-sep"><a href="#showcase">Blob &amp; φως</a></li>
+      <li><a href="#pricing">Κάρτες τιμών</a></li>
+      <li><a href="#sidenav">Πλαϊνό μενού &amp; tiles</a></li>
+    </ul>
+  </nav>
+
+  <main class="g-main">
+    <section class="g-hero" data-ds-reveal="load">
+      <div class="ds-glow"></div>
+      <p class="ds-kicker ds-reveal">CPS Courier · έκδοση 1.1</p>
+      <h1 class="ds-reveal">Ένα υλικό, πολλά projects</h1>
+      <p class="ds-lead ds-reveal">Tokens, liquid glass και έτοιμα components σε καθαρό HTML/CSS, χωρίς build και χωρίς βιβλιοθήκες. Αλλάξτε τα tokens και το ίδιο σύστημα ντύνει άλλο brand.</p>
+    </section>
+
+    <!-- START -->
+    <section class="g-sec" id="start" data-ds-reveal>
+      <h2 class="ds-reveal">Ξεκινώντας</h2>
+      <p class="ds-reveal">Δύο αρχεία: <code>cps-ds.css</code> (υποχρεωτικό) και <code>cps-ds.js</code> (προαιρετικό, για κίνηση και αλληλεπίδραση). Χωρίς JS όλα παραμένουν ορατά και λειτουργικά.</p>
+      <ol class="steps-use ds-reveal">
+        <li><div>Αντιγράψτε τον φάκελο <code>design-system/</code> στο νέο project και συνδέστε τα αρχεία στο <code>&lt;head&gt;</code>:
+<pre>&lt;script&gt;document.documentElement.classList.add("js")&lt;/script&gt;
+&lt;link rel="stylesheet" href="design-system/cps-ds.css"&gt;
+&lt;script src="design-system/cps-ds.js" defer&gt;&lt;/script&gt;</pre></div></li>
+        <li><div>Αλλάξτε τα χρώματα του brand στην αρχή του <code>cps-ds.css</code> ή δημιουργήστε τα με τον <a href="#editor" style="color:var(--ds-accent-2)">επεξεργαστή θέματος</a> και πατήστε «Εξαγωγή tokens».</div></li>
+        <li><div>Χρησιμοποιήστε τις κλάσεις <code>ds-*</code> και τα attributes <code>data-ds-*</code>. Κάθε παράδειγμα παρακάτω έχει έτοιμο κώδικα για αντιγραφή.</div></li>
+      </ol>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="g-sec" id="editor" data-ds-reveal>
+      <h2 class="ds-reveal">Επεξεργαστής θέματος</h2>
+      <p class="ds-reveal">Οι αλλαγές εφαρμόζονται ζωντανά σε όλη τη σελίδα. Όταν σας αρέσει το αποτέλεσμα, εξάγετε τα tokens για το νέο project.</p>
+      <div class="editor ds-glass ds-glass--stroke ds-reveal">
+        <div class="editor__grid">
+          <label>Χρώμα brand
+            <span class="color-pick"><input type="color" id="edAccent" value="#d96400" aria-label="Χρώμα brand"><output id="edAccentOut">#d96400</output></span>
+            <span class="presets" aria-label="Έτοιμα χρώματα">
+              <button type="button" style="background:#d96400" data-c="#d96400" aria-label="Πορτοκαλί CPS"></button>
+              <button type="button" style="background:#2f7cf6" data-c="#2f7cf6" aria-label="Μπλε"></button>
+              <button type="button" style="background:#1fb47a" data-c="#1fb47a" aria-label="Πράσινο"></button>
+              <button type="button" style="background:#8b5cf6" data-c="#8b5cf6" aria-label="Μωβ"></button>
+              <button type="button" style="background:#e5484d" data-c="#e5484d" aria-label="Κόκκινο"></button>
+            </span>
+          </label>
+          <label>Καμπυλότητα γωνιών <output id="edRadiusOut">100%</output>
+            <input class="ds-range" type="range" id="edRadius" min="0" max="1.6" step="0.05" value="1">
+          </label>
+          <label>Θόλωμα γυαλιού <output id="edBlurOut">20px</output>
+            <input class="ds-range" type="range" id="edBlur" min="0" max="40" step="1" value="20">
+          </label>
+          <label>Πυκνότητα ενοτήτων <output id="edDensOut">1.00×</output>
+            <input class="ds-range" type="range" id="edDens" min="0.6" max="1.4" step="0.05" value="1">
+          </label>
+        </div>
+        <div class="demo__stage" style="border-radius:var(--ds-r-lg)">
+          <button class="ds-btn ds-btn--primary">Κύρια ενέργεια <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg></button>
+          <button class="ds-btn ds-btn--glass">Δευτερεύουσα</button>
+          <span class="ds-badge ds-badge--accent ds-badge--dot">Σε διανομή</span>
+          <label class="ds-toggle"><input type="checkbox" checked> Ειδοποιήσεις</label>
+          <div class="ds-card ds-glass" style="flex:1 1 14rem"><span class="ds-icon-tile ds-icon-tile--sm" style="margin-bottom:.8rem"><svg class="ds-i"><use href="#i-bolt"/></svg></span><h3>Κάρτα</h3><p>Δείγμα για να βλέπετε το θέμα.</p></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:.6rem">
+          <button type="button" class="ds-btn ds-btn--primary" id="edExport"><svg class="ds-i"><use href="#i-copy"/></svg> Εξαγωγή tokens</button>
+          <button type="button" class="ds-btn ds-btn--ghost" id="edReset"><svg class="ds-i"><use href="#i-reset"/></svg> Επαναφορά</button>
+        </div>
+        <pre id="edCode" aria-label="Tokens για αντιγραφή"></pre>
+      </div>
+    </section>
+
+    <!-- COLORS -->
+    <section class="g-sec" id="colors" data-ds-reveal>
+      <h2 class="ds-reveal">Χρώματα</h2>
+      <p class="ds-reveal">Μονόχρωμη βάση με ένα μόνο χρώμα έμφασης. Ο λόγος αντίθεσης υπολογίζεται ζωντανά για το τρέχον θέμα (AA ≥ 4,5:1 για κείμενο).</p>
+      <h3 class="ds-reveal">Brand</h3>
+      <div class="swatches ds-reveal" data-sw="--ds-accent:on,--ds-accent-2:fg,--ds-accent-deep:white,--ds-on-accent:none"></div>
+      <h3 class="ds-reveal">Επιφάνειες</h3>
+      <div class="swatches ds-reveal" data-sw="--ds-bg:text,--ds-bg-1:text,--ds-bg-2:text,--ds-glass-2:none,--ds-border-2:none"></div>
+      <h3 class="ds-reveal">Κείμενο &amp; κατάσταση</h3>
+      <div class="swatches ds-reveal" data-sw="--ds-text:fg,--ds-text-2:fg,--ds-text-3:fg,--ds-ok:fg,--ds-warn:fg,--ds-danger:fg"></div>
+      <h3 class="ds-reveal">Gradient brand</h3>
+      <div class="ds-reveal" style="height:5rem;border-radius:var(--ds-r-lg);background:var(--ds-grad)"></div>
+    </section>
+
+    <!-- TYPE -->
+    <section class="g-sec" id="type" data-ds-reveal>
+      <h2 class="ds-reveal">Τυπογραφία</h2>
+      <p class="ds-reveal">Γραμματοσειρές συστήματος με πλήρη ελληνικά (Segoe UI Variable στα Windows, SF Pro σε Apple, Roboto σε Android). Μεγάλοι τίτλοι με σφιχτό tracking, μικρό και ήρεμο κείμενο.</p>
+      <div class="ds-reveal">
+        <div class="type-row"><small>.ds-display-xl · var(--ds-fs-display-xl)</small><div class="ds-display-xl">Παντού.</div></div>
+        <div class="type-row"><small>.ds-display · var(--ds-fs-display)</small><div class="ds-display">Σε όλη την Ελλάδα</div></div>
+        <div class="type-row"><small>h1 · var(--ds-fs-h1)</small><h1>Ταχυμεταφορές με συνέπεια</h1></div>
+        <div class="type-row"><small>h2 · var(--ds-fs-h2)</small><h2>Τιμές και χρόνος παράδοσης</h2></div>
+        <div class="type-row"><small>h3 · var(--ds-fs-h3)</small><h3 style="margin:0">Υπολογίστε το κόστος</h3></div>
+        <div class="type-row"><small>.ds-lead · var(--ds-fs-lg)</small><p class="ds-lead">Ασφαλής και γρήγορη μεταφορά εγγράφων, δεμάτων και αντικειμένων.</p></div>
+        <div class="type-row"><small>body · var(--ds-fs-md) / 1.6</small><p>Κάθε αποστολή αντιμετωπίζεται με την ίδια προσοχή και αξιοπιστία, ανεξάρτητα από το πλήθος των αποστολών.</p></div>
+        <div class="type-row"><small>.ds-kicker</small><p class="ds-kicker">Εντοπισμός αποστολής</p></div>
+      </div>
+    </section>
+
+    <!-- SPACE -->
+    <section class="g-sec" id="space" data-ds-reveal>
+      <h2 class="ds-reveal">Αποστάσεις &amp; σχήματα</h2>
+      <p class="ds-reveal">Κλίμακα με βάση τα 4px, μεγάλες στρογγυλεμένες γωνίες και σκιές που μοιάζουν με διάχυτο φως.</p>
+      <h3 class="ds-reveal">Spacing <code>--ds-space-1…12</code></h3>
+      <div class="scale ds-reveal" id="spaceScale"></div>
+      <h3 class="ds-reveal">Radii</h3>
+      <div class="boxes ds-reveal">
+        <div style="border-radius:var(--ds-r-xs)">--ds-r-xs</div><div style="border-radius:var(--ds-r-sm)">--ds-r-sm</div>
+        <div style="border-radius:var(--ds-r-md)">--ds-r-md</div><div style="border-radius:var(--ds-r-lg)">--ds-r-lg</div>
+        <div style="border-radius:var(--ds-r-xl)">--ds-r-xl</div><div style="border-radius:var(--ds-r-pill)">--ds-r-pill</div>
+      </div>
+      <h3 class="ds-reveal">Elevation</h3>
+      <div class="boxes ds-reveal">
+        <div style="border-radius:var(--ds-r-md);box-shadow:var(--ds-shadow-1)">--ds-shadow-1</div>
+        <div style="border-radius:var(--ds-r-md);box-shadow:var(--ds-shadow-2)">--ds-shadow-2</div>
+        <div style="border-radius:var(--ds-r-md);box-shadow:var(--ds-glow)">--ds-glow</div>
+      </div>
+    </section>
+
+    <!-- GLASS -->
+    <section class="g-sec" id="glass" data-ds-reveal>
+      <h2 class="ds-reveal">Glass υλικό</h2>
+      <p class="ds-reveal">Το βασικό υλικό: θόλωμα του φόντου, λεπτό φωτεινό περίγραμμα και ανταύγεια που ακολουθεί τον κέρσορα. Χρειάζεται χρώμα ή φως από πίσω για να φανεί, γι' αυτό ταιριάζει με το <code>ds-glow</code>.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="min-height:14rem">
+<div class="ds-glow" style="--size:16rem;left:10%;top:-4rem"></div>
+<div class="ds-glass" style="padding:1.5rem;width:15rem">.ds-glass</div>
+<div class="ds-glass ds-glass--stroke" style="padding:1.5rem;width:15rem">.ds-glass--stroke</div>
+</div></figure>
+    </section>
+
+    <!-- MOTION -->
+    <section class="g-sec" id="motion" data-ds-reveal>
+      <h2 class="ds-reveal">Κίνηση</h2>
+      <p class="ds-reveal">Στοιχεία με <code>.ds-reveal</code> μέσα σε <code>[data-ds-reveal]</code> μπαίνουν από αριστερά την πρώτη φορά που εμφανίζονται και ξαναπαίζουν όταν πατηθεί link προς την ενότητα. Με <code>prefers-reduced-motion</code> όλα εμφανίζονται αμέσως.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet id="revealDemo" data-ds-reveal>
+<p class="ds-kicker ds-reveal">Πρώτο</p>
+<h3 class="ds-reveal" style="margin:0">Δεύτερο</h3>
+<p class="ds-reveal ds-muted">Τρίτο, με κλιμακωτή καθυστέρηση</p>
+</div><div class="demo__bar"><span>Διάρκεια <code>--ds-dur-reveal</code> · easing <code>--ds-ease</code></span><button type="button" class="ds-btn ds-btn--glass ds-btn--sm" id="replay">Ξανά</button></div></figure>
+    </section>
+
+    <!-- BUTTONS -->
+    <section class="g-sec" id="buttons" data-ds-reveal>
+      <h2 class="ds-reveal">Κουμπιά</h2>
+      <p class="ds-reveal">Σχήμα χαπιού παντού. Το κύριο κουμπί χρησιμοποιεί σκούρο κείμενο πάνω στο πορτοκαλί για αντίθεση AA. Με <code>data-ds-magnetic</code> το κουμπί «έλκεται» από τον κέρσορα.</p>
+      <figure class="demo ds-reveal" id="btnPlay">
+        <div class="demo__stage" style="justify-content:center;min-height:9rem"><button class="ds-btn ds-btn--primary" data-ds-magnetic id="pgBtn">Αποστολή τώρα <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg></button></div>
+        <div class="demo__bar pg-ctrls">
+          <label>Παραλλαγή <select id="pgVar"><option value="primary">primary</option><option value="inverse">inverse</option><option value="glass">glass</option><option value="ghost">ghost</option></select></label>
+          <label>Μέγεθος <select id="pgSize"><option value="sm">sm</option><option value="" selected>md</option><option value="lg">lg</option></select></label>
+          <label class="ds-toggle"><input type="checkbox" id="pgIcon" checked> Εικονίδιο</label>
+          <label class="ds-toggle"><input type="checkbox" id="pgDis"> Ανενεργό</label>
+          <button type="button" class="ds-btn ds-btn--glass ds-btn--sm" data-copy-from="pgCode"><svg class="ds-i"><use href="#i-copy"/></svg> Αντιγραφή</button>
+        </div>
+        <pre id="pgCode"></pre>
+      </figure>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet>
+<button class="ds-btn ds-btn--primary ds-btn--lg">Δείτε τις τιμές</button>
+<button class="ds-btn ds-btn--inverse">Επικοινωνία</button>
+<button class="ds-btn ds-btn--glass">sales@cps-courier.gr</button>
+<button class="ds-btn ds-btn--ghost ds-btn--sm">Πίσω</button>
+<button class="ds-btn ds-btn--glass ds-btn--icon" aria-label="Κλήση"><svg class="ds-i"><use href="#i-phone"/></svg></button>
+</div></figure>
+    </section>
+
+    <!-- NAV -->
+    <section class="g-sec" id="nav" data-ds-reveal>
+      <h2 class="ds-reveal">Πλοήγηση &amp; tabs</h2>
+      <p class="ds-reveal">Η ένδειξη γλιστράει με ελατήριο. Στο <code>data-ds-ind="hover"</code> ακολουθεί και τον κέρσορα. Τα tabs με <code>data-ds-tabs</code> αλλάζουν panels και υποστηρίζουν βελάκια πληκτρολογίου.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="justify-content:center">
+<nav class="ds-nav ds-glass ds-glass--stroke" aria-label="Παράδειγμα">
+  <ul class="ds-nav__links" data-ds-ind="hover">
+    <li class="ds-ind" role="presentation"></li>
+    <li><a href="#nav" class="is-active">Προφίλ</a></li>
+    <li><a href="#nav">Υπηρεσίες</a></li>
+    <li><a href="#nav">Κόστος</a></li>
+  </ul>
+</nav>
+</div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<div class="ds-tabs ds-glass" role="tablist" data-ds-tabs data-ds-ind>
+  <span class="ds-ind" aria-hidden="true"></span>
+  <button role="tab" aria-selected="true" aria-controls="dp1">Αττική</button>
+  <button role="tab" aria-selected="false" aria-controls="dp2">Επαρχία</button>
+  <button role="tab" aria-selected="false" aria-controls="dp3">Εξωτερικό</button>
+</div>
+<div id="dp1" role="tabpanel">Panel Αττικής</div>
+<div id="dp2" role="tabpanel" hidden>Panel Επαρχίας</div>
+<div id="dp3" role="tabpanel" hidden>Panel Εξωτερικού</div>
+</div></figure>
+    </section>
+
+    <!-- CHIPS -->
+    <section class="g-sec" id="chips" data-ds-reveal>
+      <h2 class="ds-reveal">Chips &amp; badges</h2>
+      <p class="ds-reveal">Τα chips είναι πραγματικά radio ή checkbox, οπότε λειτουργούν σε φόρμες και με πληκτρολόγιο.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<div class="ds-chips">
+  <label class="ds-chip"><input type="radio" name="dz" checked><span>Επόμενη ημέρα</span></label>
+  <label class="ds-chip"><input type="radio" name="dz"><span>Αυθημερόν</span></label>
+  <label class="ds-chip"><input type="checkbox"><span>Αντικαταβολή <em>+5,5€</em></span></label>
+</div>
+<div class="ds-chips">
+  <span class="ds-badge">Ουδέτερο</span>
+  <span class="ds-badge ds-badge--accent ds-badge--dot">Σε διανομή</span>
+  <span class="ds-badge ds-badge--ok ds-badge--dot">Παραδόθηκε</span>
+  <span class="ds-badge ds-badge--danger ds-badge--dot">Καθυστέρηση</span>
+</div>
+</div></figure>
+    </section>
+
+    <!-- CARDS -->
+    <section class="g-sec" id="cards" data-ds-reveal>
+      <h2 class="ds-reveal">Κάρτες</h2>
+      <p class="ds-reveal"><code>ds-card--feature</code>: φως που ακολουθεί τον κέρσορα. <code>ds-card--featured</code>: περίγραμμα με το gradient του brand. <code>data-ds-tilt</code>: τρισδιάστατη κλίση.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="align-items:stretch">
+<article class="ds-card ds-card--feature ds-glass" data-ds-tilt style="flex:1 1 14rem">
+  <span class="ds-icon-tile" style="margin-bottom:1rem"><svg class="ds-i"><use href="#i-bolt"/></svg></span>
+  <h3>Αυθημερόν</h3>
+  <p>Παράδοση την ίδια ημέρα στην Αττική.</p>
+</article>
+<article class="ds-card ds-card--featured ds-glass" data-ds-tilt style="flex:1 1 14rem">
+  <span class="ds-icon-tile" style="margin-bottom:1rem"><svg class="ds-i"><use href="#i-box"/></svg></span>
+  <h3>Προτεινόμενο</h3>
+  <p>Με περίγραμμα gradient.</p>
+</article>
+</div></figure>
+    </section>
+
+    <!-- FORMS -->
+    <section class="g-sec" id="forms" data-ds-reveal>
+      <h2 class="ds-reveal">Φόρμες</h2>
+      <p class="ds-reveal">Πεδία ύψους 48px, δαχτυλίδι εστίασης στο χρώμα του brand, floating labels χωρίς JavaScript.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<label class="ds-float"><input class="ds-input" placeholder=" "><span>Πλήρες όνομα *</span></label>
+<label class="ds-field">Λόγος επικοινωνίας
+  <select class="ds-select"><option>Υπηρεσία "Call me back"</option><option>Σχετικά με μια αποστολή</option></select>
+</label>
+<input class="ds-input is-invalid" value="λάθος@" aria-label="Πεδίο με σφάλμα">
+<input class="ds-range" type="range" value="40" style="--p:40%" aria-label="Βάρος" oninput="this.style.setProperty('--p',this.value+'%')">
+<div class="ds-chips">
+  <label class="ds-toggle"><input type="checkbox" checked> Ειδοποιήσεις SMS</label>
+  <label class="ds-check"><input type="checkbox" checked> Αποδέχομαι τους όρους</label>
+</div>
+<form class="ds-capsule" onsubmit="event.preventDefault();DS.toast('Αναζήτηση: '+this.q.value)">
+  <svg class="ds-i"><use href="#i-scan"/></svg>
+  <input name="q" placeholder="Αριθμός voucher" aria-label="Αριθμός voucher">
+  <button class="ds-btn ds-btn--primary">Εντοπισμός</button>
+</form>
+</div></figure>
+    </section>
+
+    <!-- DATA -->
+    <section class="g-sec" id="data" data-ds-reveal>
+      <h2 class="ds-reveal">Πίνακες &amp; δεδομένα</h2>
+      <p class="ds-reveal">Hairline γραμμές και αριθμοί σταθερού πλάτους. Η κλάση <code>is-hl</code> φωτίζει μια γραμμή. Το odometer γυρίζει τα ψηφία σαν μετρητής.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<table class="ds-table"><tbody>
+  <tr class="ds-table__sub"><td colspan="2">Εντός ορίων πόλεων</td></tr>
+  <tr><td>Επίδοση την επόμενη ημέρα</td><td>5€</td></tr>
+  <tr class="is-hl"><td>Αυθημερόν επίδοση</td><td>9€</td></tr>
+  <tr><td>Επείγον (εντός 3 ωρών)</td><td>12€</td></tr>
+</tbody></table>
+</div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage" style="justify-content:space-between">
+        <div class="ds-stat"><b><span data-ds-count="27">27</span> χρόνια</b><span>από το 1998</span></div>
+        <div style="font:700 2.6rem/1 var(--ds-font-display)"><span id="odo">12,00</span> €</div>
+        <button type="button" class="ds-btn ds-btn--glass ds-btn--sm" id="odoBtn">Νέα τιμή</button>
+      </div><div class="demo__bar"><code>DS.odometer(element, "12,00")</code></div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<ol class="ds-timeline">
+  <li class="is-done"><b>Παραλαβή</b><small>Από τον αποστολέα</small></li>
+  <li class="is-current"><b>Σε διανομή</b><small>Με διανομέα</small></li>
+  <li><b>Παραδόθηκε</b><small>Στον παραλήπτη</small></li>
+</ol>
+</div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<div class="ds-accordion">
+  <details open><summary>Πόσο γρήγορα παραδίδετε;</summary><div>Εντός 90 λεπτών στην Αττική.</div></details>
+  <details><summary>Στέλνετε στο εξωτερικό;</summary><div>Ναι, με διεθνή δίκτυα ταχυμεταφορών.</div></details>
+</div>
+</div></figure>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section class="g-sec" id="feedback" data-ds-reveal>
+      <h2 class="ds-reveal">Toast &amp; αναζήτηση</h2>
+      <p class="ds-reveal">Μηνύματα επιβεβαίωσης με <code>DS.toast()</code>, αντιγραφή με <code>data-ds-copy</code> και command palette με <code>DS.palette(items)</code> (Ctrl/⌘ + K).</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet>
+<button class="ds-btn ds-btn--glass" onclick="DS.toast('Το δέμα σας είναι έτοιμο')">Εμφάνιση toast</button>
+<button class="ds-btn ds-btn--glass" data-ds-copy="210 2388618" data-ds-copy-label="Το τηλέφωνο αντιγράφηκε">Αντιγραφή τηλεφώνου</button>
+<button class="ds-btn ds-btn--primary" onclick="window.pal.open()">Άνοιγμα αναζήτησης</button>
+</div></figure>
+    </section>
+    <!-- SHOWCASE (v1.1) -->
+    <section class="g-sec" id="showcase" data-ds-reveal>
+      <h2 class="ds-reveal">Blob &amp; φως</h2>
+      <p class="ds-reveal">Το ιριδίζον γυάλινο blob είναι inline SVG: ένα σχήμα που αλλάζει μορφή (SMIL) και τέσσερις στρώσεις περιγράμματος με θόλωμα. Με <code>.ds-ghost</code> φτιάχνετε τον γιγάντιο τίτλο που μπαίνει πίσω από γυάλινες κάρτες, και με <code>.ds-leader</code> αριθμούς με λεπτή γραμμή.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="justify-content:center;min-height:22rem">
+<svg class="ds-blob" viewBox="0 0 600 600" style="--size:20rem" aria-hidden="true">
+  <defs>
+    <linearGradient id="dsBlobRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd7ae"/><stop offset=".2" stop-color="#ff8a2a"/>
+      <stop offset=".45" stop-color="#e2540f"/><stop offset=".66" stop-color="#9b1c14"/>
+      <stop offset=".85" stop-color="#5b47ff"/><stop offset="1" stop-color="#58b4ff"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="16s" repeatCount="indefinite"/>
+    </linearGradient>
+    <radialGradient id="dsBlobCore" cx=".5" cy=".42" r=".62"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#ff7a2f" stop-opacity=".3"/></radialGradient>
+    <filter id="dsBlobSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="dsBlobSoft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <path id="blobShape" d="M300,90 C420,90 520,180 515,300 C510,430 420,515 300,510 C170,505 85,420 90,295 C95,175 180,90 300,90Z">
+      <animate attributeName="d" dur="18s" repeatCount="indefinite"
+        values="M300,90 C420,90 520,180 515,300 C510,430 420,515 300,510 C170,505 85,420 90,295 C95,175 180,90 300,90Z;M318,78 C462,98 548,214 506,330 C466,452 382,534 272,506 C146,476 62,394 92,270 C122,150 196,62 318,78Z;M300,90 C420,90 520,180 515,300 C510,430 420,515 300,510 C170,505 85,420 90,295 C95,175 180,90 300,90Z"/>
+    </path>
+  </defs>
+  <g class="ds-blob__spin">
+    <use href="#blobShape" fill="url(#dsBlobCore)"/>
+    <use href="#blobShape" fill="none" stroke="url(#dsBlobRim)" stroke-width="40" filter="url(#dsBlobSoft)" opacity=".9"/>
+    <use href="#blobShape" fill="none" stroke="url(#dsBlobRim)" stroke-width="6" filter="url(#dsBlobSoft2)"/>
+    <use href="#blobShape" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/>
+  </g>
+</svg>
+<div class="ds-leader" style="--ang:-20deg;margin-left:6rem"><b>90 λεπτά</b><small>επίδοση στην Αττική</small></div>
+</div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<span class="ds-ghost" aria-hidden="true">Κόστος</span>
+<p class="ds-serif-i" style="font-size:2.4rem;text-align:center;margin-top:-1rem">εταιρείες courier</p>
+</div></figure>
+    </section>
+
+    <section class="g-sec" id="pricing" data-ds-reveal>
+      <h2 class="ds-reveal">Κάρτες τιμών</h2>
+      <p class="ds-reveal">Σκούρο glass με στρογγυλά checks. Η προτεινόμενη κάρτα έχει φωτεινό πάνω περίγραμμα και λευκό κουμπί.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="align-items:stretch">
+<article class="ds-price" style="flex:1 1 14rem">
+  <div class="ds-price__name">Επαρχία · έως 2 κιλά</div>
+  <div class="ds-price__amount">8,40€ <small>/ αποστολή</small></div>
+  <ul><li>Επόμενη ημέρα <b>8,40€</b></li><li>Ανά κιλό μετά τα 2 <b>2,10€</b></li></ul>
+  <button class="ds-btn ds-price__cta">Υπολογισμός</button>
+</article>
+<article class="ds-price ds-price--featured" style="flex:1 1 14rem">
+  <div class="ds-price__name">Αττική · έως 2 κιλά</div>
+  <div class="ds-price__amount"><small>από</small> 5€</div>
+  <ul><li>Επόμενη ημέρα <b>5€</b></li><li>Αυθημερόν <b>9€</b></li></ul>
+  <button class="ds-btn ds-btn--inverse">Υπολογισμός</button>
+</article>
+</div></figure>
+    </section>
+
+    <section class="g-sec" id="sidenav" data-ds-reveal>
+      <h2 class="ds-reveal">Πλαϊνό μενού &amp; tiles</h2>
+      <p class="ds-reveal"><code>.ds-side</code>: κάθετο μενού με λαμπερό ενεργό στοιχείο. Με <code>data-ds-tabs</code> αλλάζει panels. <code>.ds-tiles</code>: σειρά από tiles, π.χ. για συνεργάτες ή εξοπλισμό. <code>.ds-mask</code>: βάφει ένα διάφανο PNG, π.χ. το λογότυπο, σε οποιοδήποτε χρώμα.</p>
+      <figure class="demo ds-reveal"><div class="demo__stage" data-snippet style="align-items:flex-start">
+<div class="ds-side ds-glass ds-glass--stroke" role="tablist" aria-orientation="vertical" data-ds-tabs data-ds-ind style="width:16rem">
+  <span class="ds-ind" aria-hidden="true"></span>
+  <button class="ds-side__item" role="tab" aria-selected="true" aria-controls="sv1">Ιδιώτες</button>
+  <button class="ds-side__item" role="tab" aria-selected="false" aria-controls="sv2">Επιχειρήσεις<span class="ds-side__count">5</span></button>
+  <span class="ds-side__sep"></span>
+  <button class="ds-side__item" role="tab" aria-selected="false" aria-controls="sv3">Οργανισμοί<span class="ds-side__count">3</span></button>
+</div>
+<div style="flex:1 1 12rem">
+  <p id="sv1" role="tabpanel">Panel ιδιωτών</p>
+  <p id="sv2" role="tabpanel" hidden>Panel επιχειρήσεων</p>
+  <p id="sv3" role="tabpanel" hidden>Panel οργανισμών</p>
+</div>
+</div></figure>
+      <figure class="demo ds-reveal"><div class="demo__stage is-col" data-snippet>
+<div class="ds-tiles">
+  <div class="ds-tile is-hi">Μοτοσυκλέτες</div>
+  <div class="ds-tile">Αυτοκίνητα</div>
+  <div class="ds-tile">Φορτηγά</div>
+  <div class="ds-tile">Διεθνή δίκτυα</div>
+</div>
+<span class="ds-mask g-logo" role="img" aria-label="CPS Courier"></span>
+</div></figure>
+    </section>
+  </main>
+</div>
+
+<footer class="ds-footer">
+  <span class="ds-footer__mark" aria-hidden="true">DS</span>
+  <div class="ds-container" style="position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:var(--ds-fs-xs);color:var(--ds-text-3)">
+    <span>CPS Design System · καθαρό HTML/CSS, χωρίς εξαρτήσεις</span>
+    <a href="../cps.html" style="color:var(--ds-text-2)">Δείτε το σε χρήση: CPS Courier</a>
+  </div>
+</footer>
+
+<script>
+/* Capture each demo's clean HTML now — this inline script runs before cps-ds.js (defer) adds runtime classes. */
+document.querySelectorAll('[data-snippet]').forEach(s => { s._code = s.innerHTML.trim(); });
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // attributes first, then tag names (so the inserted <span class=…> is never re-highlighted)
+  const hl = s => esc(s).replace(/([a-z-]+)="/g, '<span class="a">$1</span>="').replace(/(&lt;\/?)([a-z0-9-]+)/g, '$1<span class="t">$2</span>');
+
+  /* Snippets: show each live demo's own HTML under it, with a copy button */
+  $$('[data-snippet]').forEach(stage => {
+    const code = stage._code;
+    const bar = document.createElement('div'); bar.className = 'demo__bar';
+    bar.innerHTML = '<span>HTML</span><button type="button" class="ds-btn ds-btn--glass ds-btn--sm"><svg class="ds-i"><use href="#i-copy"/></svg> Αντιγραφή</button>';
+    const pre = document.createElement('pre'); pre.innerHTML = hl(code);
+    stage.after(bar, pre);
+    bar.querySelector('button').addEventListener('click', async () => DS.toast(await DS.copy(code) ? 'Ο κώδικας αντιγράφηκε' : 'Η αντιγραφή απέτυχε'));
+  });
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy-from]'); if(!b) return;
+    DS.toast(await DS.copy($('#' + b.dataset.copyFrom).textContent) ? 'Ο κώδικας αντιγράφηκε' : 'Η αντιγραφή απέτυχε');
+  });
+
+  /* Side nav: active section */
+  const links = $$('#side a'), secs = links.map(a => $(a.getAttribute('href')));
+  const sideIO = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ const i = secs.indexOf(e.target); links.forEach((l, j) => l.classList.toggle('is-active', i === j)); }
+  }), { rootMargin:'-30% 0px -65% 0px' });
+  secs.forEach(s => s && sideIO.observe(s));
+
+  /* Colour helpers */
+  const parse = c => { const m = c.match(/[\d.]+/g) || [0,0,0,1]; return { r:+m[0], g:+m[1], b:+m[2], a: m[3] == null ? 1 : +m[3] }; };
+  const over = (fg, bg) => ({ r: fg.r*fg.a + bg.r*(1-fg.a), g: fg.g*fg.a + bg.g*(1-fg.a), b: fg.b*fg.a + bg.b*(1-fg.a), a:1 });
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }; return .2126*f(c.r) + .7152*f(c.g) + .0722*f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x,y) + .05) / (Math.min(x,y) + .05); };
+  const hex = c => '#' + [c.r,c.g,c.b].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+  const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+  const resolve = v => { probe.style.color = `var(${v})`; return parse(getComputedStyle(probe).color); };
+
+  /* Swatches with live contrast ratios.
+     mode: on = black text on it · fg = it as text on --ds-bg · text = --ds-text on it · white = white text on it */
+  function renderSwatches(){
+    const bg = resolve('--ds-bg'), text = resolve('--ds-text');
+    $$('[data-sw]').forEach(box => {
+      box.innerHTML = box.dataset.sw.split(',').map(p => {
+        const [name, mode] = p.split(':');
+        const c = over(resolve(name), bg);
+        let fgc, bgc, label = '';
+        if(mode === 'fg'){ fgc = c; bgc = bg; label = 'σε --ds-bg'; }
+        if(mode === 'text'){ fgc = text; bgc = c; label = 'κείμενο πάνω'; }
+        if(mode === 'on'){ fgc = resolve('--ds-on-accent'); bgc = c; label = 'on-accent πάνω'; }
+        if(mode === 'white'){ fgc = {r:255,g:255,b:255,a:1}; bgc = c; label = 'λευκό πάνω'; }
+        let badge = '';
+        if(fgc){
+          const r = ratio(fgc, bgc), grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA μεγάλο' : 'Όχι';
+          badge = `<span class="ds-badge ${r < 3 ? 'is-fail' : ''}" title="${label}">${grade} ${r.toFixed(1).replace('.',',')}:1</span>`;
+        }
+        const chipColor = mode === 'fg' ? `color:var(${name});background:var(--ds-bg)` : `background:var(${name});color:${mode === 'on' ? 'var(--ds-on-accent)' : mode === 'white' ? '#fff' : 'var(--ds-text)'}`;
+        return `<div class="sw"><div class="sw__chip" style="${chipColor}"><span>Αα</span>${badge}</div><div class="sw__meta"><b>${name}</b><span>${hex(c)}</span></div></div>`;
+      }).join('');
+    });
+  }
+  renderSwatches();
+  document.addEventListener('ds:theme', () => setTimeout(renderSwatches, 30));
+
+  /* Spacing scale */
+  $('#spaceScale').innerHTML = Array.from({ length:12 }, (_, i) => `<div><i style="width:var(--ds-space-${i+1});height:var(--ds-space-${i+1})"></i>${i+1}</div>`).join('');
+
+  /* Reveal replay */
+  $('#replay').addEventListener('click', () => DS.play($('#revealDemo')));
+
+  /* Button playground */
+  const pgBtn = $('#pgBtn'), pgCode = $('#pgCode');
+  function renderBtn(){
+    const v = $('#pgVar').value, s = $('#pgSize').value, icon = $('#pgIcon').checked, dis = $('#pgDis').checked;
+    pgBtn.className = `ds-btn ds-btn--${v}` + (s ? ` ds-btn--${s}` : '');
+    pgBtn.disabled = dis;
+    pgBtn.innerHTML = 'Αποστολή τώρα' + (icon ? ' <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg>' : '');
+    const html = `<button class="${pgBtn.className}"${dis ? ' disabled' : ''}>Αποστολή τώρα${icon ? ' <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg>' : ''}</button>`;
+    pgCode.innerHTML = hl(html); pgCode.dataset.raw = html;
+  }
+  $$('#btnPlay select, #btnPlay input').forEach(el => el.addEventListener('change', renderBtn));
+  renderBtn();
+
+  /* Odometer demo */
+  const odo = $('#odo'); DS.odometer(odo, '12,00');
+  $('#odoBtn').addEventListener('click', () => DS.odometer(odo, (Math.random() * 90 + 5).toFixed(2).replace('.', ',')));
+
+  /* Theme editor */
+  const root = document.documentElement.style;
+  const h2rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mix = (a, b, t) => '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  const R = { xs:6, sm:12, md:16, lg:24, xl:32 };
+  const state = {};
+  function applyAccent(h){
+    const rgb = h2rgb(h);
+    state['--ds-accent'] = h;
+    state['--ds-accent-rgb'] = rgb.join(',');
+    state['--ds-accent-2'] = mix(rgb, [255,255,255], .3);
+    state['--ds-accent-deep'] = mix(rgb, [60,0,0], .55);
+    $('#edAccent').value = h; $('#edAccentOut').textContent = h;
+  }
+  function applyAll(){
+    Object.entries(state).forEach(([k, v]) => root.setProperty(k, v));
+    exportCode(); renderSwatches();
+    $$('[data-ds-ind]').forEach(b => b._ds && b._ds.sync());
+  }
+  function exportCode(){
+    const lines = Object.entries(state).map(([k, v]) => `  ${k}: ${v};`);
+    $('#edCode').textContent = lines.length ? `:root{\n${lines.join('\n')}\n}` : '/* Δεν υπάρχουν αλλαγές ακόμα: κουνήστε κάποιον ρυθμιστή. */';
+  }
+  $('#edAccent').addEventListener('input', e => { applyAccent(e.target.value); applyAll(); });
+  $$('.presets button').forEach(b => b.addEventListener('click', () => { applyAccent(b.dataset.c); applyAll(); }));
+  $('#edRadius').addEventListener('input', e => {
+    const k = +e.target.value; e.target.style.setProperty('--p', (k / 1.6 * 100) + '%');
+    Object.entries(R).forEach(([n, px]) => state[`--ds-r-${n}`] = Math.round(px * k) + 'px');
+    $('#edRadiusOut').textContent = Math.round(k * 100) + '%'; applyAll();
+  });
+  $('#edBlur').addEventListener('input', e => {
+    e.target.style.setProperty('--p', (e.target.value / 40 * 100) + '%');
+    state['--ds-blur'] = e.target.value + 'px'; $('#edBlurOut').textContent = e.target.value + 'px'; applyAll();
+  });
+  $('#edDens').addEventListener('input', e => {
+    const k = +e.target.value; e.target.style.setProperty('--p', ((k - .6) / .8 * 100) + '%');
+    state['--ds-density'] = k; $('#edDensOut').textContent = k.toFixed(2) + '×'; applyAll();
+  });
+  $('#edExport').addEventListener('click', async () => {
+    exportCode();
+    DS.toast(await DS.copy($('#edCode').textContent) ? 'Τα tokens αντιγράφηκαν' : 'Η αντιγραφή απέτυχε');
+  });
+  $('#edReset').addEventListener('click', () => {
+    Object.keys(state).forEach(k => { root.removeProperty(k); delete state[k]; });
+    $('#edAccent').value = '#d96400'; $('#edAccentOut').textContent = '#d96400';
+    [['#edRadius', 1, 1/1.6], ['#edBlur', 20, .5], ['#edDens', 1, .5]].forEach(([s, v, p]) => { $(s).value = v; $(s).style.setProperty('--p', p * 100 + '%'); });
+    $('#edRadiusOut').textContent = '100%'; $('#edBlurOut').textContent = '20px'; $('#edDensOut').textContent = '1.00×';
+    applyAll(); DS.toast('Επαναφορά στις αρχικές τιμές');
+  });
+  [['#edRadius', 1/1.6], ['#edBlur', .5], ['#edDens', .5]].forEach(([s, p]) => $(s).style.setProperty('--p', p * 100 + '%'));
+  exportCode();
+
+  /* Command palette for the guide */
+  window.pal = DS.palette(links.map(a => ({ label:a.textContent, hint:'Ενότητα', run:() => DS.goTo($(a.getAttribute('href'))) })).concat([
+    { label:'Εναλλαγή θέματος', hint:'Φωτεινό / σκούρο', keywords:'theme dark light', run:() => DS.toggleTheme() },
+    { label:'Εξαγωγή tokens', hint:'Επεξεργαστής', keywords:'export css', run:() => $('#edExport').click() },
+    { label:'Άνοιγμα σελίδας CPS', hint:'cps.html', keywords:'site', run:() => { location.href = '../cps.html'; } }
+  ]));
+  $('#openPal').addEventListener('click', () => window.pal.open());
+});
+</script>
+</body>
+</html>
