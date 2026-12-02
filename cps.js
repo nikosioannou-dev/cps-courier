@@ -175,7 +175,8 @@
       hovering = true;
     });
     stage.addEventListener('pointerleave', () => { hx = hy = 0; hovering = false; });
-    box.addEventListener('pointerdown', e => { drag = true; moved = 0; last = [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); vx = vy = 0; });
+    // preventDefault: a mouse drag must not start a text selection or a native image drag
+    box.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse') e.preventDefault(); drag = true; moved = 0; last = [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); vx = vy = 0; });
     box.addEventListener('pointermove', e => {
       if(!drag) return;
       const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);

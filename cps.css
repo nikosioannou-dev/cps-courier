@@ -114,6 +114,7 @@ h1,h2,h3,.ds-ghost,.ds-price__amount,.amount,.ds-tile b,.ds-leader b,.orbit__cor
 
 .hero__blob{ --size:var(--bsize); position:relative; justify-self:center; margin-top:-2.5rem; z-index:0; }
 .parcel{ --s:132px; position:relative; justify-self:center; z-index:1; width:var(--s); height:var(--s); perspective:900px; cursor:grab; touch-action:none; outline-offset:20px;
+  -webkit-user-select:none; user-select:none;   /* dragging the box must not select its label text */
   margin-top:calc(var(--bsize) * -.5 - var(--s) * .5); margin-bottom:calc(var(--bsize) * .5 - var(--s) * .5 - 1rem); }
 .parcel:active{ cursor:grabbing; }
 .hero__s1,.hero__s2{ display:none; margin-top:1.5rem; }
