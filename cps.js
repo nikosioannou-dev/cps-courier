@@ -4,7 +4,21 @@
   const $  = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const DS = window.DS;
-  const reduce = DS.reduce;
+  const reduce = () => DS.reduce;   // live: OS setting or the on-page motion switch
+
+  /* Ambient motion (cube spin, blob morph/spin) starts on the visitor's first move
+     (pointer, touch, scroll, key), so the page loads light even on slow phones. */
+  const WAKE = ['pointermove','pointerdown','touchstart','scroll','wheel','keydown'];
+  let awake = false; const wakeFns = [];
+  const onWake = fn => awake ? fn() : wakeFns.push(fn);
+  function wake(){
+    if(awake) return; awake = true;
+    WAKE.forEach(t => removeEventListener(t, wake, true));
+    document.documentElement.classList.remove('is-asleep');
+    wakeFns.forEach(f => f());
+  }
+  document.documentElement.classList.add('is-asleep');
+  WAKE.forEach(t => addEventListener(t, wake, { capture:true, passive:true }));
   const fmt2 = n => n.toLocaleString('el-GR', { minimumFractionDigits:2, maximumFractionDigits:2 });
   const eur  = n => fmt2(n) + ' €';
 
@@ -78,12 +92,13 @@
       w.setAttribute('aria-hidden', 'true');
       w.innerHTML = [...w.textContent].map(c => c === ' ' ? ' ' : `<span class="ch">${c}</span>`).join('');
     });
-    if(reduce || !DS.fine) return;
+    if(reduce() || !DS.fine) return;
     const chars = $$('.ch', title), hero = $('#hero');
     let pos = [], pending = null, lastE = null;
     const measure = () => { pos = chars.map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; }); };
     addEventListener('resize', () => { pos = []; });
     hero.addEventListener('pointermove', e => {
+      if(reduce()) return;
       lastE = e;
       if(pending) return;
       pending = requestAnimationFrame(() => {
@@ -111,13 +126,22 @@
     const faces = ['front','back','right','left','top','bottom'].map(n => [cube.querySelector('.pf--' + n), {
       front:[0,0,1], back:[0,0,-1], right:[1,0,0], left:[-1,0,0], top:[0,-1,0], bottom:[0,1,0] }[n]]);
     const L = (() => { const v = [-.45, -.78, .5], m = Math.hypot(...v); return v.map(x => x / m); })();
+    // Shading = a black/white overlay layer per face whose opacity changes (compositor only).
+    // (A CSS filter:brightness() here would repaint all six faces on every frame.)
+    const shade = el => { const s = document.createElement('i'); s.className = 'pf__shade'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); return { s, dark:null, o:-1 }; };
+    faces.forEach(f => { f.push(f[0].classList.contains('pf--top') ? $$('.flap', f[0]).map(shade) : [shade(f[0])]); });
+    function setShade(sh, b){
+      const dark = b < 1, o = dark ? 1 - b : (b - 1) * .8;
+      if(sh.dark !== dark){ sh.dark = dark; sh.s.style.background = dark ? '#000' : '#fff'; }
+      if(Math.abs(sh.o - o) > .004){ sh.o = o; sh.s.style.opacity = o.toFixed(3); }
+    }
     function light(){
       const a = rx * Math.PI / 180, b = ry * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-      faces.forEach(([el, [x, y, z]]) => {
+      faces.forEach(([el, [x, y, z], shades]) => {
         const x1 = x * cb + z * sb, z1 = -x * sb + z * cb;          // rotateY
         const y2 = y * ca - z1 * sa, z2 = y * sa + z1 * ca;          // rotateX
         const d = Math.max(0, x1 * L[0] + y2 * L[1] + z2 * L[2]);
-        el.style.setProperty('--b', (.42 + .78 * d).toFixed(3));
+        shades.forEach(sh => setShade(sh, .42 + .78 * d));
       });
     }
     const apply = () => { cube.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; light(); };
@@ -129,10 +153,12 @@
       tx = Math.max(-65, Math.min(35, tx));
       rx += (tx + hy - rx) * .12; ry += (ty + hx - ry) * .12;
       apply();
-      if(visible){ requestAnimationFrame(frame); } else running = false;
+      if(visible && !reduce()){ requestAnimationFrame(frame); } else running = false;
     }
-    const start = () => { if(!running && !reduce){ running = true; requestAnimationFrame(frame); } };
+    const start = () => { if(awake && !running && !reduce()){ running = true; requestAnimationFrame(frame); } };
+    onWake(() => start());
     new IntersectionObserver(es => { visible = es[0].isIntersecting; if(visible) start(); }).observe(box);
+    document.addEventListener("ds:motion", () => { rx = tx; ry = ty; apply(); start(); });
     apply();
 
     stage.addEventListener('pointermove', e => {
@@ -148,7 +174,7 @@
       if(!drag) return;
       const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
       ty += dx * .55; tx -= dy * .45; vy = dx * .5; vx = -dy * .4;
-      if(reduce){ rx = tx; ry = ty; apply(); }
+      if(reduce()){ rx = tx; ry = ty; apply(); }
     });
     const end = () => { drag = false; };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
@@ -160,10 +186,10 @@
     box.addEventListener('keydown', e => {
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleOpen(); }
       const step = { ArrowLeft:[0,-20], ArrowRight:[0,20], ArrowUp:[12,0], ArrowDown:[-12,0] }[e.key];
-      if(step){ e.preventDefault(); tx += step[0]; ty += step[1]; if(reduce){ rx = tx; ry = ty; apply(); } }
+      if(step){ e.preventDefault(); tx += step[0]; ty += step[1]; if(reduce()){ rx = tx; ry = ty; apply(); } }
     });
     // Phones: tilt the device
-    if(!DS.fine && !reduce) addEventListener('deviceorientation', e => {
+    if(!DS.fine && !reduce()) addEventListener('deviceorientation', e => {
       if(e.gamma == null) return;
       hx = Math.max(-30, Math.min(30, e.gamma)) * .8;
       hy = Math.max(-20, Math.min(20, (e.beta || 45) - 45)) * -.6;
@@ -208,7 +234,7 @@
     const doc = st.type === 'doc';
     if(miniBox.classList.contains('is-doc') === doc) return;
     miniBox.classList.remove('is-flip'); void miniBox.offsetWidth; miniBox.classList.add('is-flip');
-    setTimeout(() => miniBox.classList.toggle('is-doc', doc), reduce ? 0 : 200);
+    setTimeout(() => miniBox.classList.toggle('is-doc', doc), reduce() ? 0 : 200);
   }
 
   // Weight: slider + typed value (up to 2 decimals). st.w is the single source of truth.
@@ -330,20 +356,21 @@
   function goStep(n, back){
     cur = n;
     stepEls.forEach(s => { const on = +s.dataset.step === n; s.classList.toggle('is-active', on); s.classList.toggle('is-back', on && !!back); });
-    stepDots.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === n); li.classList.toggle('is-done', i + 1 < n); });
+    stepDots.forEach((li, i) => { li.classList.toggle('is-current', i + 1 === n); li.classList.toggle('is-done', i + 1 < n); i + 1 === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
   }
   function updateFields(){
     $('#lblTime').classList.toggle('dim', reason.value !== '0' && reason.value !== '1');
     $('#lblVoucher').classList.toggle('dim', reason.value !== '0' && reason.value !== '3');
   }
   reason.addEventListener('change', updateFields);
-  form.addEventListener('input', e => e.target.classList.remove('is-invalid'));
+  form.addEventListener('input', e => { e.target.classList.remove('is-invalid'); e.target.removeAttribute('aria-invalid'); e.target.removeAttribute('aria-describedby'); });
   const v = id => document.getElementById(id).value.trim();
   function fail(msg, id){
     statusEl.className = 'status err'; statusEl.textContent = msg;
     const f = document.getElementById(id);
     goStep(+f.closest('.step').dataset.step);
-    f.classList.add('is-invalid'); setTimeout(() => f.focus(), 50);
+    f.classList.add('is-invalid'); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'status');   // error is read with the field
+    setTimeout(() => f.focus(), 50);
     return false;
   }
   const CHECKS = {
@@ -385,6 +412,24 @@
       statusEl.textContent = 'Ανοίγουμε το email σας για να ολοκληρώσετε την αποστολή…';
       setTimeout(() => { location.href = 'mailto:sales@cps-courier.gr?subject=' + encodeURIComponent('Αίτημα – ' + v('onoma')) + '&body=' + encodeURIComponent(body); }, 700);
     }
+  });
+
+  /* ---------- Blobs: SVG animation runs only while on screen (saves CPU / battery) ---------- */
+  const blobsOn = new Set();
+  const syncBlob = svg => svg.pauseAnimations && (blobsOn.has(svg) && awake && !reduce() ? svg.unpauseAnimations() : svg.pauseAnimations());
+  const blobIO = new IntersectionObserver(es => es.forEach(e => {
+    e.isIntersecting ? blobsOn.add(e.target) : blobsOn.delete(e.target); syncBlob(e.target);
+  }));
+  $$('svg.ds-blob').forEach(s => { s.pauseAnimations && s.pauseAnimations(); blobIO.observe(s); });
+  onWake(() => blobsOn.forEach(syncBlob));
+  document.addEventListener('ds:motion', () => $$('svg.ds-blob').forEach(syncBlob));
+
+  /* ---------- Map: load Google only after the visitor asks (no third-party request before that) ---------- */
+  $('#mapLoad').addEventListener('click', () => {
+    const map = $('#map'), f = document.createElement('iframe');
+    f.title = 'Χάρτης: Αρκαδίου Κρήτης 20, Αχαρναί'; f.src = map.dataset.src; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    map.replaceChildren(f); map.classList.add('is-loaded');
   });
 
   /* ---------- Open now (Mon–Fri 08:00–19:00, Athens time) ---------- */

@@ -28,7 +28,7 @@
   --ds-border-2:      rgba(255,255,255,.16);
   --ds-text:          #f4f2ef;
   --ds-text-2:        #a7a39d;
-  --ds-text-3:        #716d67;
+  --ds-text-3:        #948f88;
 
   /* Status */
   --ds-ok:            #3dd68c;
@@ -95,7 +95,7 @@
   --ds-border-2:   rgba(20,16,12,.16);
   --ds-text:       #151412;
   --ds-text-2:     #5a5751;
-  --ds-text-3:     #8a867f;
+  --ds-text-3:     #68645d;
   --ds-shadow-1:   0 1px 2px rgba(0,0,0,.04), 0 6px 16px -6px rgba(0,0,0,.10);
   --ds-shadow-2:   inset 0 1px 0 rgba(255,255,255,.9), 0 24px 50px -20px rgba(40,24,8,.22);
   color-scheme: light;
@@ -582,3 +582,13 @@ button{ cursor:pointer; }
   .ds-blob__spin{ animation:none; }
   .ds-btn{ translate:none!important; }
 }
+
+/* Motion switch: same as reduced motion, chosen on the page ([data-ds-motion-toggle]) */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{ animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; scroll-behavior:auto!important; }
+html[data-motion="off"].js .ds-reveal{ opacity:1; }
+html[data-motion="off"] .ds-tilt{ transform:none!important; }
+html[data-motion="off"] .ds-blob__spin{ animation:none; }
+html[data-motion="off"] .ds-btn{ translate:none!important; }
+.ds-motion-ico-play{ display:none; }
+[data-ds-motion-toggle][aria-pressed="true"] .ds-motion-ico-play{ display:inline; }
+[data-ds-motion-toggle][aria-pressed="true"] .ds-motion-ico-pause{ display:none; }

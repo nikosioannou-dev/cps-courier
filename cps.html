@@ -34,12 +34,10 @@
 
   <script>
     document.documentElement.classList.add("js");
-    try{ var t = localStorage.getItem("ds-theme"); if(t) document.documentElement.dataset.theme = t; }catch(e){}
+    try{ var t = localStorage.getItem("ds-theme"); if(t) document.documentElement.dataset.theme = t; if(localStorage.getItem("ds-motion") === "off") document.documentElement.dataset.motion = "off"; }catch(e){}
   </script>
-  <!-- Display font: Commissioner (variable, Greek) — flair + volume axes for the headlines -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0..100,0..100,300..900&display=swap">
+  <!-- Display font: Commissioner (variable, self-hosted in fonts/, declared in cps.css) -->
+  <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="design-system/cps-ds.css">
   <link rel="stylesheet" href="cps.css">
   <script src="design-system/cps-ds.js" defer></script>
@@ -109,11 +107,14 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="m9 3-6 3v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 </svg>
 
 <div class="ds-beam" aria-hidden="true"></div>
-<a class="skip ds-btn ds-btn--primary ds-btn--sm" href="#services">Μετάβαση στο περιεχόμενο</a>
+<a class="skip ds-btn ds-btn--primary ds-btn--sm" href="#top">Μετάβαση στο κύριο περιεχόμενο</a>
 
 <!-- Floating pill header -->
 <header class="hdr" id="hdr" data-ds-header>
@@ -123,7 +124,7 @@
     </a>
     <nav class="hdr__nav" id="mainNav" aria-label="Κύρια πλοήγηση">
       <ul class="ds-nav__links" id="menu" data-ds-ind="hover">
-        <li class="ds-ind" role="presentation"></li>
+        <li class="ds-ind" aria-hidden="true"></li>
         <li><a href="#services">Υπηρεσίες</a></li>
         <li><a href="#prices">Κόστος</a></li>
         <li><a href="#clients">Πελάτες</a></li>
@@ -138,6 +139,7 @@
     <div class="hdr__tools">
       <button type="button" class="ds-btn ds-btn--glass ds-btn--icon ds-btn--sm" id="openPalette" aria-label="Γρήγορη αναζήτηση (Ctrl+K)" title="Γρήγορη αναζήτηση · Ctrl+K"><svg class="ds-i"><use href="#i-search"/></svg></button>
       <button type="button" class="ds-btn ds-btn--glass ds-btn--icon ds-btn--sm" data-ds-theme-toggle aria-label="Εναλλαγή φωτεινού/σκούρου θέματος" title="Θέμα"><svg class="ds-i ds-theme-ico-moon"><use href="#i-moon"/></svg><svg class="ds-i ds-theme-ico-sun"><use href="#i-sun"/></svg></button>
+      <button type="button" class="ds-btn ds-btn--glass ds-btn--icon ds-btn--sm" data-ds-motion-toggle aria-pressed="false" aria-label="Παύση κινήσεων και animation"><svg class="ds-i ds-motion-ico-pause"><use href="#i-pause"/></svg><svg class="ds-i ds-motion-ico-play"><use href="#i-play"/></svg></button>
       <button type="button" class="ds-btn ds-btn--inverse ds-btn--sm hdr__call" data-ds-copy="210 2388618" data-ds-copy-label="Το τηλέφωνο αντιγράφηκε" title="Κλικ για αντιγραφή" data-ds-magnetic><svg class="ds-i"><use href="#i-phone"/></svg><span>210 2388618</span></button>
       <button type="button" class="ds-btn ds-btn--glass ds-btn--icon ds-btn--sm hdr__menu" id="menuBtn" aria-label="Μενού" aria-expanded="false" aria-controls="mainNav"><svg class="ds-i"><use href="#i-menu"/></svg></button>
     </div>
@@ -155,7 +157,7 @@
   <span class="rail__van" id="railVan"><svg class="ds-i"><use href="#i-truck"/></svg></span>
 </div>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
   <!-- HERO -->
   <section class="hero" id="hero" data-ds-reveal="load">
@@ -205,7 +207,7 @@
       <div class="ds-leader ds-leader--right hero__s1 ds-reveal" style="--ang:-18deg"><b>Από το 1998</b><small>στον χώρο των ταχυμεταφορών</small></div>
       <div class="ds-leader hero__s2 ds-reveal" style="--ang:20deg;--len:80px"><b><span data-ds-count="90">90</span> λεπτά</b><small>δυνατότητα επίδοσης στην Αττική</small></div>
 
-      <div class="parcel" id="parcel" tabindex="0" role="img" aria-label="Τρισδιάστατο δέμα CPS. Σύρετε για να το περιστρέψετε, διπλό κλικ για να ανοίξει.">
+      <div class="parcel" id="parcel" tabindex="0" role="img" aria-label="Τρισδιάστατο δέμα CPS (διακοσμητικό). Περιστρέφεται με σύρσιμο ή με τα βελάκια· ανοίγει με διπλό κλικ ή Enter.">
         <div class="parcel__burst" aria-hidden="true"></div>
         <div class="parcel__cube" id="cube">
           <div class="pf pf--front">
@@ -257,7 +259,7 @@
       </div>
       <div class="benefits">
         <article class="benefit ds-reveal" style="--tint:91,71,255" data-ds-tilt="4">
-          <h3>Bulk Delivery</h3>
+          <h3 lang="en">Bulk Delivery</h3>
           <svg class="ds-i benefit__ic"><use href="#i-box"/></svg>
           <p>Για μαζικές ή/και μεμονωμένες αποστολές με επίδοση την επόμενη εργάσιμη ημέρα, σε εξαιρετικά χαμηλή τιμή.</p>
         </article>
@@ -345,6 +347,8 @@
           <button type="button" class="ds-btn ds-price__cta" data-zone="eu">Υπολογισμός κόστους</button>
         </article>
       </div>
+
+      <p class="fine prices__vat ds-reveal">Τιμές σε ευρώ ανά αποστολή. <span class="todo">[CPS: διευκρινίστε αν περιλαμβάνουν ΦΠΑ 24%]</span></p>
 
       <div class="prices__bar ds-reveal">
         <label class="ds-toggle"><input type="checkbox" id="plToggle" aria-controls="pricelist"> Πλήρης τιμοκατάλογος</label>
@@ -556,7 +560,7 @@
             <span class="ds-reveal">Μια από τις πιο αξιόπιστες</span>
             <span class="ds-serif-i ds-reveal">εταιρείες courier</span>
           </h2>
-          <p class="ds-reveal">Η Couriers at Top Speed Athens δραστηριοποιείται στον χώρο των ταχυμεταφορών από το 1998 και αποτελεί πρότυπο εταιρίας παροχής υπηρεσιών ταχυμεταφορών για την ασφαλή και γρήγορη μεταφορά εγγράφων, δεμάτων και αντικειμένων στην Ελλάδα και το εξωτερικό.</p>
+          <p class="ds-reveal">Η <span lang="en">Couriers at Top Speed Athens</span> δραστηριοποιείται στον χώρο των ταχυμεταφορών από το 1998 και αποτελεί πρότυπο εταιρίας παροχής υπηρεσιών ταχυμεταφορών για την ασφαλή και γρήγορη μεταφορά εγγράφων, δεμάτων και αντικειμένων στην Ελλάδα και το εξωτερικό.</p>
           <div class="island__cta ds-reveal">
             <a class="ds-btn ds-btn--inverse" href="#prices">Δείτε τις τιμές <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg></a>
             <a class="ds-btn ds-btn--ghost" href="#contact"><svg class="ds-i"><use href="#i-phone"/></svg> Επικοινωνία</a>
@@ -591,7 +595,7 @@
     <div class="ds-container contact__grid">
       <div class="contact__info">
         <h2 class="ds-reveal">24ωρη επικοινωνία με την CPS Courier</h2>
-        <p class="ds-muted ds-reveal">Η εξυπηρέτηση πελατών είναι στη διάθεσή σας όλο το 24ωρο μέσω ηλεκτρονικών μηνυμάτων. Συμπληρώστε τη φόρμα και θα λάβετε απάντηση το συντομότερο δυνατόν. Με την υπηρεσία «Call me back» επιλέγετε την ώρα που θέλετε να σας καλέσουμε εμείς, και αναλαμβάνουμε το κόστος επικοινωνίας.</p>
+        <p class="ds-muted ds-reveal">Η εξυπηρέτηση πελατών είναι στη διάθεσή σας όλο το 24ωρο μέσω ηλεκτρονικών μηνυμάτων. Συμπληρώστε τη φόρμα και θα λάβετε απάντηση το συντομότερο δυνατόν. Με την υπηρεσία «<span lang="en">Call me back</span>» επιλέγετε την ώρα που θέλετε να σας καλέσουμε εμείς, και αναλαμβάνουμε το κόστος επικοινωνίας.</p>
 
         <div class="clist">
           <div class="citem ds-glass ds-reveal">
@@ -608,9 +612,16 @@
           <div class="citem ds-glass ds-reveal">
             <button type="button" class="citem__main" data-ds-copy="Αρκαδίου Κρήτης 20, Αχαρναί, 13671" data-ds-copy-label="Η διεύθυνση αντιγράφηκε"><span class="ds-icon-tile ds-icon-tile--sm"><svg class="ds-i"><use href="#i-pin"/></svg></span><span><small>Διεύθυνση</small>Αρκαδίου Κρήτης 20, Αχαρναί, Τ.Κ. 13671</span><span class="citem__hint"><svg class="ds-i"><use href="#i-copy"/></svg>Αντιγραφή</span></button>
           </div>
-          <div class="map ds-glass ds-reveal" id="map">
-            <iframe title="Χάρτης: Αρκαδίου Κρήτης 20, Αχαρναί" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
-              src="https://www.google.com/maps?q=%CE%91%CF%81%CE%BA%CE%B1%CE%B4%CE%AF%CE%BF%CF%85%20%CE%9A%CF%81%CE%AE%CF%84%CE%B7%CF%82%2020%2C%20%CE%91%CF%87%CE%B1%CF%81%CE%BD%CE%B1%CE%AF%2013671&z=16&output=embed"></iframe>
+          <!-- Google map loads only after the visitor asks (GDPR / ePrivacy: no Google request or cookies before consent) -->
+          <div class="map ds-glass ds-reveal" id="map" data-src="https://www.google.com/maps?q=%CE%91%CF%81%CE%BA%CE%B1%CE%B4%CE%AF%CE%BF%CF%85%20%CE%9A%CF%81%CE%AE%CF%84%CE%B7%CF%82%2020%2C%20%CE%91%CF%87%CE%B1%CF%81%CE%BD%CE%B1%CE%AF%2013671&amp;z=16&amp;output=embed">
+            <div class="map__gate">
+              <svg class="ds-i map__ic" aria-hidden="true"><use href="#i-map"/></svg>
+              <p>Ο χάρτης φορτώνεται από την Google, που μπορεί να αποθηκεύσει cookies στη συσκευή σας. <a href="privacy.html#xartis">Περισσότερα</a></p>
+              <div class="map__acts">
+                <button type="button" class="ds-btn ds-btn--inverse ds-btn--sm" id="mapLoad">Εμφάνιση χάρτη</button>
+                <a class="ds-btn ds-btn--ghost ds-btn--sm" href="https://www.google.com/maps/search/?api=1&amp;query=%CE%91%CF%81%CE%BA%CE%B1%CE%B4%CE%AF%CE%BF%CF%85%20%CE%9A%CF%81%CE%AE%CF%84%CE%B7%CF%82%2020%2C%20%CE%91%CF%87%CE%B1%CF%81%CE%BD%CE%B1%CE%AF%2013671" target="_blank" rel="noopener">Άνοιγμα στο Google Maps<span class="ds-sr"> (νέα καρτέλα)</span></a>
+              </div>
+            </div>
           </div>
           <div class="hours ds-glass ds-reveal">
             <svg class="ds-i"><use href="#i-clock"/></svg>
@@ -621,27 +632,27 @@
       </div>
 
       <form id="quote" class="quote ds-glass ds-glass--stroke ds-reveal" novalidate>
-        <h3>Φόρμα επικοινωνίας και υπηρεσία «Call me back»</h3>
+        <h3>Φόρμα επικοινωνίας και υπηρεσία «<span lang="en">Call me back</span>»</h3>
         <p class="ds-small ds-muted">Τα πεδία με * είναι υποχρεωτικά.</p>
 
         <ol class="steps" id="steps" aria-label="Βήματα φόρμας">
-          <li class="is-current"><span>1</span>Στοιχεία</li>
+          <li class="is-current" aria-current="step"><span>1</span>Στοιχεία</li>
           <li><span>2</span>Αποστολή</li>
           <li><span>3</span>Μήνυμα</li>
         </ol>
 
         <div class="step is-active" data-step="1">
-          <label class="ds-float"><input class="ds-input" name="onoma" id="onoma" autocomplete="name" placeholder=" "><span>Πλήρες όνομα *</span></label>
+          <label class="ds-float"><input class="ds-input" name="onoma" id="onoma" autocomplete="name" required aria-required="true" placeholder=" "><span>Πλήρες όνομα *</span></label>
           <div class="row">
-            <label class="ds-float"><input class="ds-input" name="tel" id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder=" "><span>Τηλέφωνο *</span></label>
-            <label class="ds-float"><input class="ds-input" name="email" id="email" type="email" autocomplete="email" placeholder=" "><span>Email *</span></label>
+            <label class="ds-float"><input class="ds-input" name="tel" id="tel" type="tel" required aria-required="true" autocomplete="tel" inputmode="tel" placeholder=" "><span>Τηλέφωνο *</span></label>
+            <label class="ds-float"><input class="ds-input" name="email" id="email" type="email" required aria-required="true" autocomplete="email" placeholder=" "><span>Email *</span></label>
           </div>
           <div class="step__nav"><span></span><button type="button" class="ds-btn ds-btn--inverse" data-next>Συνέχεια <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg></button></div>
         </div>
 
         <div class="step" data-step="2">
           <label class="ds-field">Λόγος επικοινωνίας *
-            <select class="ds-select" name="country" id="country">
+            <select class="ds-select" name="country" id="country" required aria-required="true">
               <option value="0" selected>Διαλέξτε τον λόγο επικοινωνίας</option>
               <option value="1">Υπηρεσία "Call me back"</option>
               <option value="2">Τμήμα εταιρικών πελατών</option>
@@ -660,17 +671,18 @@
                 <option value="5">16:00–18:00</option>
               </select>
             </label>
-            <label class="ds-field" id="lblVoucher">Αριθμός Voucher <small>(αν αφορά αποστολή)</small><input class="ds-input" name="voucher" id="voucher"></label>
+            <label class="ds-field" id="lblVoucher">Αριθμός <span lang="en">voucher</span> <small>(αν αφορά αποστολή)</small><input class="ds-input" name="voucher" id="voucher"></label>
           </div>
           <div class="step__nav"><button type="button" class="ds-btn ds-btn--ghost" data-prev><svg class="ds-i"><use href="#i-back"/></svg> Πίσω</button><button type="button" class="ds-btn ds-btn--inverse" data-next>Συνέχεια <svg class="ds-i ds-btn__arrow"><use href="#i-arrow"/></svg></button></div>
         </div>
 
         <div class="step" data-step="3">
-          <label class="ds-float"><textarea class="ds-textarea" name="sxolia" id="sxolia" placeholder=" "></textarea><span>Το αίτημα / σχόλιό σας *</span></label>
+          <label class="ds-float"><textarea class="ds-textarea" name="sxolia" id="sxolia" placeholder=" " required aria-required="true"></textarea><span>Το αίτημα / σχόλιό σας *</span></label>
           <div class="step__nav"><button type="button" class="ds-btn ds-btn--ghost" data-prev><svg class="ds-i"><use href="#i-back"/></svg> Πίσω</button><button class="ds-btn ds-btn--primary" type="submit" data-ds-magnetic><svg class="ds-i"><use href="#i-send"/></svg> Καταχώρηση αιτήματος</button></div>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite"></div>
+        <p class="quote__legal"><svg class="ds-i" aria-hidden="true"><use href="#i-shield"/></svg><span>Χρησιμοποιούμε τα στοιχεία σας μόνο για να απαντήσουμε στο αίτημά σας. Διαβάστε την <a href="privacy.html">Πολιτική απορρήτου</a>.</span></p>
         <span class="quote__fly" id="fly" aria-hidden="true"><svg class="ds-i"><use href="#i-box"/></svg></span>
       </form>
     </div>
@@ -690,9 +702,21 @@
         <li><a href="#contact">Επικοινωνία</a></li>
       </ul>
     </div>
+    <!-- Business identity (Π.Δ. 131/2003 art. 4, GEMI, EETT postal registry). Fill in the [..] values. -->
+    <p class="foot__legal">
+      <b>CPS Courier – <span lang="en">Couriers at Top Speed Athens</span></b> <span class="todo">[νομική επωνυμία]</span> ·
+      Αρκαδίου Κρήτης 20, 136 71 Αχαρναί · <a href="tel:+302102388618">210 2388618</a> · <a href="mailto:sales@cps-courier.gr">sales@cps-courier.gr</a><br>
+      ΑΦΜ <span class="todo">[—]</span> · ΔΟΥ <span class="todo">[—]</span> · Αρ. ΓΕΜΗ <span class="todo">[—]</span> ·
+      Αρ. Μητρώου Ταχυδρομικών Επιχειρήσεων ΕΕΤΤ (Γενική Άδεια) <span class="todo">[—]</span>
+    </p>
     <div class="foot__bottom">
-      <span>© <span id="y">2026</span> CPS Courier – Couriers at Top Speed Athens</span>
-      <a href="https://www.cps-courier.gr/%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82-%CF%85%CF%80%CE%BF%CF%87%CF%81%CE%B5%CF%8E%CF%83%CE%B5%CF%89%CE%BD.pdf" target="_blank" rel="noopener">Χάρτης υποχρεώσεων προς καταναλωτές</a>    </div>
+      <span>© <span id="y">2026</span> CPS Courier – <span lang="en">Couriers at Top Speed Athens</span></span>
+      <ul class="foot__links">
+        <li><a href="privacy.html">Πολιτική απορρήτου</a></li>
+        <li><a href="accessibility.html">Δήλωση προσβασιμότητας</a></li>
+        <li><a href="https://www.cps-courier.gr/%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82-%CF%85%CF%80%CE%BF%CF%87%CF%81%CE%B5%CF%8E%CF%83%CE%B5%CF%89%CE%BD.pdf" target="_blank" rel="noopener">Χάρτης υποχρεώσεων προς καταναλωτές<span class="ds-sr"> (PDF, νέα καρτέλα)</span></a></li>
+      </ul>
+    </div>
   </div>
 </footer>
 

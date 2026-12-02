@@ -12,13 +12,16 @@
    data-ds-count="27"      count up when visible
    data-ds-magnetic        element leans toward the pointer
    data-ds-tilt            3D tilt with the pointer
-   JS API: DS.toast(msg), DS.odometer(el, text), DS.palette(items), DS.play(section), DS.copy(text)
+   data-ds-motion-toggle   pause / resume all looping motion (aria-pressed)
+   JS API: DS.toast(msg), DS.odometer(el, text), DS.palette(items), DS.play(section), DS.copy(text), DS.setMotion(on)
    ========================================================================== */
 (function(){
   'use strict';
   const $  = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Motion: the OS setting, or the on-page "pause motion" switch (WCAG 2.2.2), read live
+  const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const isReduced = () => mqReduce.matches || document.documentElement.dataset.motion === 'off';
   const fine   = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const raf = fn => { let p = null; return e => { if(p === null) requestAnimationFrame(()=>{ fn(p); p = null; }); p = e; }; };
   const ICON = {
@@ -115,15 +118,15 @@
     DS.goTo = (target) => {
       const off = header ? header.getBoundingClientRect().bottom + 12 : 0;
       const top = target.id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY - off;
-      scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      scrollTo({ top, behavior: isReduced() ? 'auto' : 'smooth' });
       const g = target.closest('[data-ds-reveal]') || (target.matches('[data-ds-reveal]') ? target : null) || $('[data-ds-reveal]', target);
-      if(g){ seen.add(g); io.unobserve(g); setTimeout(() => play(g), reduce ? 0 : 260); }
+      if(g){ seen.add(g); io.unobserve(g); setTimeout(() => play(g), isReduced() ? 0 : 260); }
     };
   }
 
   /* ---------- Pointer effects ---------- */
   function initPointer(){
-    if(reduce || !fine) return;
+    if(isReduced() || !fine) return;
     // specular highlight on glass
     document.addEventListener('pointermove', raf(e => {
       if(e.buttons) return;
@@ -192,7 +195,7 @@
   }
   function toggleTheme(x, y){
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    if(!document.startViewTransition || reduce){ setTheme(next); return; }
+    if(!document.startViewTransition || isReduced()){ setTheme(next); return; }
     const vt = document.startViewTransition(() => setTheme(next));
     x = x ?? innerWidth/2; y = y ?? innerHeight/2;
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -208,12 +211,36 @@
     }));
   }
 
+  /* ---------- Motion switch (WCAG 2.2.2 Pause, Stop, Hide) ----------
+     [data-ds-motion-toggle] button: pauses every looping animation (CSS, SVG/SMIL, JS loops
+     listening to "ds:motion"). Remembered in localStorage ("ds-motion"). */
+  function setMotion(on){
+    const html = document.documentElement;
+    if(on) delete html.dataset.motion; else html.dataset.motion = 'off';
+    try{ on ? localStorage.removeItem('ds-motion') : localStorage.setItem('ds-motion', 'off'); }catch(e){}
+    $$('svg').forEach(s => s.pauseAnimations && (isReduced() ? s.pauseAnimations() : s.unpauseAnimations()));
+    $$('[data-ds-motion-toggle]').forEach(syncMotionBtn);
+    document.dispatchEvent(new CustomEvent('ds:motion', { detail:!isReduced() }));
+  }
+  function syncMotionBtn(b){
+    const off = isReduced();
+    b.setAttribute('aria-pressed', off);
+    b.disabled = mqReduce.matches;   // the OS already asks for reduced motion
+    b.title = mqReduce.matches ? 'Οι κινήσεις είναι ήδη μειωμένες από τις ρυθμίσεις της συσκευής' : (off ? 'Επαναφορά κινήσεων' : 'Παύση κινήσεων');
+  }
+  function initMotion(){
+    $$('[data-ds-motion-toggle]').forEach(b => {
+      syncMotionBtn(b);
+      b.addEventListener('click', () => { setMotion(isReduced()); toast(isReduced() ? 'Οι κινήσεις σταμάτησαν' : 'Οι κινήσεις ενεργοποιήθηκαν'); });
+    });
+  }
+
   /* ---------- Count up ---------- */
   function initCount(){
     const io = new IntersectionObserver(es => es.forEach(e => {
       if(!e.isIntersecting) return; io.unobserve(e.target);
       const el = e.target, to = +el.dataset.dsCount, t0 = performance.now(), d = 1400;
-      if(reduce){ el.textContent = to; return; }
+      if(isReduced()){ el.textContent = to; return; }
       (function step(t){
         const k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 4)));
         el.textContent = v; if(k < 1) requestAnimationFrame(step);
@@ -224,15 +251,17 @@
 
   /* ---------- Odometer ---------- */
   function odometer(el, text){
-    el.classList.add('ds-odo'); el.setAttribute('aria-label', text);
+    // digits are decorative (aria-hidden); screen readers get the value from a visually-hidden copy
+    el.classList.add('ds-odo');
     const shape = text.replace(/\d/g, '0');
     if(el._shape !== shape){
       el._shape = shape;
-      el.innerHTML = [...text].map(c => /\d/.test(c)
+      el.innerHTML = '<span class="ds-sr"></span>' + [...text].map(c => /\d/.test(c)
         ? `<span class="ds-odo__col" aria-hidden="true"><span class="ds-odo__strip">${'0123456789'.split('').map(n=>`<span>${n}</span>`).join('')}</span></span>`
         : `<span aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
       void el.offsetWidth;
     }
+    el.firstChild.textContent = text;
     const cols = $$('.ds-odo__strip', el); let i = 0;
     [...text].forEach(c => { if(/\d/.test(c)){ cols[i].style.transform = `translateY(-${+c}em)`; i++; } });
   }
@@ -280,13 +309,13 @@
     return { open, close };
   }
 
-  const DS = window.DS = { reduce, fine, indicator, tabs, play, toast, copy, odometer, palette, setTheme, toggleTheme, goTo(){} };
+  const DS = window.DS = { get reduce(){ return isReduced(); }, setMotion, fine, indicator, tabs, play, toast, copy, odometer, palette, setTheme, toggleTheme, goTo(){} };
 
   function init(){
     $$('[data-ds-ind]').forEach(indicator);
     $$('[data-ds-tabs]').forEach(tabs);
-    initReveal(); initPointer(); initCopy(); initTheme(); initCount();
-    if(reduce) $$('svg.ds-blob').forEach(s => s.pauseAnimations && s.pauseAnimations());
+    initReveal(); initPointer(); initCopy(); initTheme(); initMotion(); initCount();
+    if(isReduced()) $$('svg.ds-blob').forEach(s => s.pauseAnimations && s.pauseAnimations());
     document.dispatchEvent(new CustomEvent('ds:ready'));
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
