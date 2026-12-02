@@ -39,6 +39,12 @@
   links.forEach(a => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
   document.addEventListener('click', e => { if(nav.classList.contains('is-open') && !hdr.contains(e.target)) setMenu(false); });
+  // Phone button: phones/tablets dial (tel: link); a desktop with a mouse copies the number instead
+  $('.hdr__call').addEventListener('click', async e => {
+    if(!DS.fine) return;
+    e.preventDefault();
+    DS.toast(await DS.copy('210 2388618') ? 'Το τηλέφωνο αντιγράφηκε' : 'Τηλέφωνο: 210 2388618');
+  });
 
   const sections = links.map(a => document.querySelector(a.getAttribute('href')));
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -180,7 +186,7 @@
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     function toggleOpen(){
       const open = box.classList.toggle('is-open');
-      if(open){ tx = -42; DS.toast('Το δέμα σας είναι έτοιμο για αποστολή'); }
+      if(open) tx = -42;   // tilt so the open top is visible
     }
     box.addEventListener('dblclick', toggleOpen);
     box.addEventListener('keydown', e => {
@@ -199,12 +205,10 @@
 
   /* ---------- Cost calculator (prices from the price list) ---------- */
   const ZONES = {
-    city:  {name:'Αθήνα–Πειραιάς & προάστια', panel:'t1', speeds:[['next','Επόμενη ημέρα',5],['same','Αυθημερόν',9],['3h','Εντός 3 ωρών',12],['90m','Εντός 90 λεπτών',15]], incl:2, unit:1, per:1.8, note:'* Ενδέχεται εκτός των ορίων να υπάρχει χιλιομετρική επιβάρυνση.'},
-    attica:{name:'Υπόλοιπο Αττικής', panel:'t1', speeds:[['next','Επόμενη ημέρα',8.8],['same','Αυθημερόν',18],['3h','Εντός 3 ωρών',22],['90m','Εντός 90 λεπτών',26]], incl:2, unit:1, per:1.8, note:'* Ενδέχεται εκτός των ορίων να υπάρχει χιλιομετρική επιβάρυνση.'},
-    car:   {name:'Με αυτοκίνητο', panel:'t2', speeds:[['next','Επόμενη ημέρα',24],['same','Αυθημερόν',27],['3h','Εντός 3 ωρών',30]], incl:50, unit:1, per:1.2},
-    gr:    {name:'Επαρχία', panel:'t3', speeds:[['next','Επόμενη ημέρα',8.4]], incl:2, unit:1, per:2.1, note:'* Ενδέχεται σε μερικές απομακρυσμένες περιοχές της Ελλάδας η επίδοση να γίνει από 1–4 ημέρες.'},
-    eu:    {name:'Εντός Ε.Ε.', panel:'t4', speeds:[['eu','Έγγραφα & δέματα',30]], incl:.5, unit:.5, per:4},
-    world: {name:'Εκτός Ε.Ε.', panel:'t4', speeds:[['parcel','Δέμα',35],['doc','Έγγραφο',32]], incl:.5, unit:.5, per:9}
+    city:  {name:'Αθήνα–Πειραιάς & προάστια', panel:'t1', speeds:[['next','Επόμενη ημέρα',5],['same','Αυθημερόν',9],['3h','Εντός 3 ωρών',12],['90m','Εντός 90 λεπτών',15]], incl:2, per:1.8, note:'* Ενδέχεται εκτός των ορίων να υπάρχει χιλιομετρική επιβάρυνση.'},
+    attica:{name:'Υπόλοιπο Αττικής', panel:'t1', speeds:[['next','Επόμενη ημέρα',8.8],['same','Αυθημερόν',18],['3h','Εντός 3 ωρών',22],['90m','Εντός 90 λεπτών',26]], incl:2, per:1.8, note:'* Ενδέχεται εκτός των ορίων να υπάρχει χιλιομετρική επιβάρυνση.'},
+    car:   {name:'Με αυτοκίνητο', panel:'t2', speeds:[['next','Επόμενη ημέρα',24],['same','Αυθημερόν',27],['3h','Εντός 3 ωρών',30]], incl:50, per:1.2},
+    gr:    {name:'Επαρχία', panel:'t3', speeds:[['next','Επόμενη ημέρα',8.4]], incl:2, per:2.1, note:'* Ενδέχεται σε μερικές απομακρυσμένες περιοχές της Ελλάδας η επίδοση να γίνει από 1–4 ημέρες.'}
   };
   const ADDONS = [['Δέσμευση ώρας',4.5,'Ώρα'],['Παράδοση έως 10 το πρωί',4.5,'10 π.μ.'],['Αντικαταβολή',5.5,'Αντικ.'],['Αγορές – εισπράξεις',5.5,'Αγορές'],['Παραλαβή διακήρυξης',7,'Διακήρυξη'],['Παράδοση Σαββάτου',4.5,'Σάββατο']];
   const st = { zone:'city', speed:'next', type:'parcel', addons:new Set(), w:1 };
@@ -213,21 +217,18 @@
     `<label class="ds-chip"><input type="${type}" name="${name}" value="${val}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
   $('#zoneChips').innerHTML = Object.entries(ZONES).map(([k, z]) => chip('zone', k, z.name, k === st.zone)).join('');
   $('#addonChips').innerHTML = ADDONS.map((a, i) => chip('addon', i, `${a[0]} <em>+${a[1].toLocaleString('el-GR')}€</em>`, false, 'checkbox')).join('');
-  /* Parcel / document. Outside the EU the type sets the price (parcel 35€, document 32€), so the
-     speed row is hidden there. By car only parcels are carried, so "document" is disabled. */
+  /* Parcel / document: by car only parcels are carried, so "document" is disabled there. */
   const docChip = $('input[name="type"][value="doc"]');
   function syncType(){
     const carOnly = st.zone === 'car';
     docChip.disabled = carOnly;
     if(carOnly && st.type === 'doc'){ st.type = 'parcel'; $('input[name="type"][value="parcel"]').checked = true; setMini(); }
-    if(st.zone === 'world') st.speed = st.type;
   }
   function renderSpeeds(){
     const z = ZONES[st.zone];
     syncType();
     if(!z.speeds.some(s => s[0] === st.speed)) st.speed = z.speeds[0][0];
     $('#speedChips').innerHTML = z.speeds.map(s => chip('speed', s[0], s[1], s[0] === st.speed)).join('');
-    $('#speedSet').hidden = st.zone === 'world';
   }
   // the little box in the result turns into an envelope for documents
   function setMini(){
@@ -271,10 +272,10 @@
   miniBox.addEventListener('animationend', () => miniBox.classList.remove('is-flip'));
   function calc(){
     const z = ZONES[st.zone], sp = z.speeds.find(s => s[0] === st.speed), w = st.w;
-    const units = Math.max(0, Math.ceil((w - z.incl) / z.unit - 1e-9));
+    const units = Math.max(0, Math.ceil(w - z.incl - 1e-9));   // started kilos over the included weight
     const extra = units * z.per;
-    const lines = [[(st.zone === 'world' || st.zone === 'eu') ? `${z.name} · ${sp[1]}` : `${z.name} · ${sp[1]} · ${TYPE[st.type]}`, sp[2]]];
-    if(units) lines.push([z.unit === 1 ? `${units} επιπλέον κιλά × ${z.per.toLocaleString('el-GR')}€` : `${units} × 0,5 κιλά × ${z.per}€`, extra]);
+    const lines = [[`${z.name} · ${sp[1]} · ${TYPE[st.type]}`, sp[2]]];
+    if(units) lines.push([`${units} επιπλέον κιλά × ${z.per.toLocaleString('el-GR')}€`, extra]);
     let add = 0;
     [...st.addons].sort().forEach(i => { lines.push([ADDONS[i][0], ADDONS[i][1]]); add += ADDONS[i][1]; });
     const total = sp[2] + extra + add;
@@ -301,13 +302,25 @@
   }
   $('#calc').addEventListener('change', e => {
     const t = e.target;
-    if(t.name === 'zone'){ st.zone = t.value; renderSpeeds(); tabsEl._select && tabsEl._select($('#' + ZONES[st.zone].panel)); }
+    if(t.name === 'zone'){ st.zone = t.value; renderSpeeds(); tabsEl._select && tabsEl._select($('#' + ZONES[st.zone].panel)); if(!tkPicking) tkHint.textContent = ''; }
     if(t.name === 'speed') st.speed = t.value;
     if(t.name === 'type'){ st.type = t.value; syncType(); setMini(); }
     if(t.name === 'addon'){ t.checked ? st.addons.add(+t.value) : st.addons.delete(+t.value); renderStickers(); }
     if(t.name) calc();
   });
   setSlider(st.w); renderSpeeds(); calc();
+
+  /* Postal code → zone (rule in tk-zone.js). A zone picked by hand clears the hint. */
+  const tk = $('#tk'), tkHint = $('#tkHint');
+  let tkPicking = false;
+  tk.addEventListener('input', () => {
+    if(tk.value.replace(/\s/g, '').length < 5){ tkHint.textContent = ''; return; }
+    const zone = window.zoneFromTK(tk.value);
+    if(!zone){ tkHint.textContent = 'Δεν βρήκαμε αυτόν τον Τ.Κ. Διαλέξτε τον προορισμό παρακάτω.'; return; }
+    const r = $(`input[name="zone"][value="${zone}"]`);
+    r.checked = true; tkPicking = true; r.dispatchEvent(new Event('change', { bubbles:true })); tkPicking = false;
+    tkHint.textContent = `Ζώνη: ${ZONES[zone].name}`;
+  });
 
   /* Equipment tiles: pre-fill zone, type and weight, then jump to the calculator */
   $$('[data-preset]').forEach(b => b.addEventListener('click', () => {
@@ -448,7 +461,7 @@
   const go = id => () => DS.goTo(document.getElementById(id));
   const pal = DS.palette([
     { label:'Προφίλ', hint:'Ενότητα', icon:ic('i-user'), keywords:'εταιρεια σχετικα 1998', run:go('profile') },
-    { label:'Υπηρεσίες', hint:'Ενότητα', icon:ic('i-box'), keywords:'αυθημερον bulk εξωτερικο επαρχια', run:go('services') },
+    { label:'Υπηρεσίες', hint:'Ενότητα', icon:ic('i-box'), keywords:'αυθημερον bulk επαρχια', run:go('services') },
     { label:'Πελάτες', hint:'Ενότητα', icon:ic('i-case'), keywords:'ιδιωτες επιχειρησεις οργανισμοι', run:go('clients') },
     { label:'Κόστος και τιμές', hint:'Ενότητα', icon:ic('i-calc'), keywords:'τιμες τιμοκαταλογος κοστος', run:go('prices') },
     { label:'Υπολογισμός κόστους', hint:'Ενέργεια', icon:ic('i-calc'), keywords:'υπολογιστης κιλα βαρος', run:() => { DS.goTo($('#calc')); setTimeout(() => wNum.focus({ preventScroll:true }), 700); } },
